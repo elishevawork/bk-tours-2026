@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>בכבוד טורס - בקשת הצעת מחיר</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700;800&display=swap');
+        :root {
+            --header-height: 60px;
+            --primary: #ff681a;
+            --primary-hover: #e65a15;
+            --dark-blue: #252941;
+            --dark-blue-light: #3d4a7a;
+            --bg-gray: #f3f4f6;
+            --radius-small: 4px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0 !important;
+            padding-top: var(--header-height) !important;
+            background-color: var(--bg-gray);
+            font-family: 'Assistant', sans-serif !important;
+            overflow-x: hidden;
+        }
+        .site-custom-header {
+            position: fixed; top: 0; left: 0; right: 0;
+            height: var(--header-height);
+            background-color: var(--dark-blue);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; z-index: 2000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-links { display: flex; gap: 20px; color: white; font-size: 14px; font-weight: 700; }
+        .header-links a:hover { color: var(--primary); }
+        .header-logo { color: white; font-weight: 800; font-size: 20px; letter-spacing: 0.5px; }
+
+        #quote-root {
+            direction: rtl !important; text-align: right !important;
+            display: none; width: 100%;
+            max-width: 900px; margin: 0 auto; padding: 16px;
+        }
+        #quote-root.show { display: block !important; }
+
+        .white-container {
+            background: #ffffff !important; border-radius: 8px !important;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.05) !important; border: 1px solid #e2e8f0 !important;
+            padding: 22px; margin-bottom: 16px;
+        }
+
+        /* Flight summary (collapsible, like page 3) */
+        .flight-summary-bar { background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 16px; }
+        .flight-summary-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 20px; cursor: pointer;
+            background: #f8fafc; color: #334155;
+        }
+        .flight-summary-content { display: none; padding: 16px; border-top: 1px solid #e2e8f0; }
+        .flight-summary-content.show { display: block; }
+        .summary-arrow { transition: transform 0.3s; }
+        .flight-summary-bar.open .summary-arrow { transform: rotate(180deg); }
+
+        .form-label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 14px; color: #334155; }
+        .form-input {
+            width: 100%; padding: 10px; border: 1px solid #e5e7eb;
+            border-radius: 6px; font-family: inherit; box-sizing: border-box;
+            background: #fff; transition: border-color 0.15s, box-shadow 0.15s; font-size: 15px;
+        }
+        .form-input::placeholder { color: #cbd5e1; }
+        .form-input:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255,104,26,0.12);
+        }
+        .phone-row { display: flex; gap: 8px; align-items: center; }
+        .remove-phone-btn {
+            background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px;
+            padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit;
+        }
+        .remove-phone-btn:hover { background: #fecaca; }
+
+        .section-badge {
+            width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: white;
+            display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0;
+        }
+        .optional-pill {
+            display: inline-block; background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc;
+            font-size: 11px; font-weight: 800; padding: 2px 10px; border-radius: 20px;
+        }
+        .required-pill {
+            display: inline-block; background: #fff1e8; color: #c2410c; border: 1px solid #fed7aa;
+            font-size: 11px; font-weight: 800; padding: 2px 10px; border-radius: 20px;
+        }
+
+        /* Passenger cards */
+        .passenger-card { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: #fff; }
+        .passenger-card-header {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 12px 16px; cursor: pointer; background: #f8fafc;
+        }
+        .passenger-card.open .passenger-card-header { background: var(--dark-blue); color: #fff; }
+        .passenger-card-body { padding: 16px; border-top: 1px solid #e2e8f0; }
+        .passenger-number-badge {
+            width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff;
+            display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;
+        }
+        .passenger-chevron { transition: transform 0.3s; }
+        .passenger-card.open .passenger-chevron { transform: rotate(180deg); }
+
+        .passport-method-btn {
+            flex: 1; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; background: #fff;
+            cursor: pointer; font-size: 13px; font-weight: 700; color: #334155; text-align: center; font-family: inherit; line-height: 1.5;
+        }
+        .passport-method-btn:hover { background: #f8fafc; }
+        .passport-method-btn.active { border-color: var(--primary); background: #fff7ed; color: var(--primary); }
+        .passport-method-btn.active:hover { background: #fff7ed; }
+        .passport-recommended { display: inline-block; background: #16a34a; color: #fff; font-size: 9px; font-weight: 800; padding: 1px 7px; border-radius: 10px; }
+
+        .btn-primary {
+            background: var(--primary); color: #fff; font-weight: 800; font-size: 17px;
+            padding: 14px 40px; border-radius: 8px; border: none; cursor: pointer; font-family: inherit;
+            transition: background 0.15s; width: 100%;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-ghost {
+            background: #fff; color: var(--primary); font-weight: 800; font-size: 14px;
+            padding: 10px 22px; border-radius: 8px; border: 1px solid var(--primary); cursor: pointer; font-family: inherit;
+        }
+        .btn-ghost:hover { background: #fff7ed; }
+
+        #signature-pad { border: 1px dashed #cbd5e1; border-radius: 8px; background: #fff; touch-action: none; }
+
+        /* Loading + maintenance overlays */
+        #loading-overlay {
+            position: fixed; inset: 0; background: var(--bg-gray); z-index: 3000;
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+        }
+        .recycle-spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #maintenance-container { display: none; text-align: center; padding: 60px 20px; }
+
+        @media (max-width: 640px) {
+            #quote-root { padding: 10px; }
+            .white-container { padding: 16px; }
+            .phone-row { flex-wrap: wrap; }
+            .phone-row .form-input { flex: 1 1 100%; }
+            .btn-primary { font-size: 16px; padding: 13px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="site-custom-header">
+        <div class="header-logo">בכבוד טורס</div>
+        <nav class="header-links">
+            <a href="https://bk-tours.com/">דף הבית</a>
+            <a href="https://bk-tours.com/contact/">צור קשר</a>
+        </nav>
+    </header>
+
+    <!-- Loading -->
+    <div id="loading-overlay">
+        <svg class="recycle-spinner" style="width:44px;height:44px;" viewBox="0 0 24 24" fill="none" stroke="#ff681a" stroke-width="3">
+            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/>
+        </svg>
+        <p style="margin-top:14px;font-weight:bold;color:var(--dark-blue);">טוען את פרטי הבקשה...</p>
+    </div>
+
+    <!-- Maintenance -->
+    <div id="maintenance-container">
+        <div style="font-size:56px;margin-bottom:12px;">🛠️</div>
+        <h2 style="font-size:26px;font-weight:bold;color:var(--dark-blue);margin-bottom:12px;">האתר בתחזוקה</h2>
+        <div id="maintenance-message" style="font-size:16px;color:#334155;"></div>
+    </div>
+
+    <!-- Main -->
+    <div id="quote-root">
+        <!-- Hero -->
+        <div class="white-container" style="border-top:4px solid var(--primary);text-align:center;">
+            <h1 style="font-size:26px;font-weight:800;color:var(--dark-blue);margin:0 0 8px;">בקשת הצעת מחיר 🎯</h1>
+            <p style="font-size:15px;color:#475569;line-height:1.7;margin:0;">
+                כמעט סיימנו! השאירו לנו את הפרטים שלכם ונחזור אליכם עם הצעת המחיר הטובה ביותר עבור הטיסה שבחרתם.
+                <br>מילוי הפרטים אורך פחות מדקה — וזה לא מחייב אתכם בכלום.
+            </p>
+        </div>
+
+        <!-- Flight summary -->
+        <div class="flight-summary-bar" id="flight-summary-bar">
+            <div class="flight-summary-header" onclick="toggleFlightSummary()">
+                <span style="font-weight:800;font-size:15px;">✈️ הטיסה שביקשת עליה הצעת מחיר</span>
+                <svg class="summary-arrow h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="flight-summary-content" id="flight-summary-content"></div>
+        </div>
+
+        <!-- Buyer details (REQUIRED) -->
+        <div class="white-container">
+            <div class="flex items-center gap-3 mb-1">
+                <span class="section-badge">1</span>
+                <div>
+                    <div style="font-weight:800;font-size:17px;color:var(--dark-blue);">הפרטים שלך</div>
+                    <span class="required-pill">חובה</span>
+                </div>
+            </div>
+            <p style="font-size:13px;color:#64748b;margin:6px 0 16px;">כדי שנוכל לחזור אליך עם ההצעה.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label">שם פרטי - בעברית *</label>
+                    <input type="text" class="form-input" id="buyer-fname" placeholder="ישראל" oninput="updateBuyer('fname',this.value)">
+                </div>
+                <div>
+                    <label class="form-label">שם משפחה - בעברית *</label>
+                    <input type="text" class="form-input" id="buyer-lname" placeholder="ישראלי" oninput="updateBuyer('lname',this.value)">
+                </div>
+                <div>
+                    <label class="form-label">אימייל *</label>
+                    <input type="email" class="form-input" id="buyer-email" placeholder="example@mail.com" oninput="updateBuyer('email',this.value)">
+                </div>
+                <div>
+                    <label class="form-label">תעודת זהות / מספר דרכון (אופציונלי)</label>
+                    <input type="text" class="form-input" id="buyer-id" placeholder="מספר זיהוי" oninput="updateBuyer('id',this.value)">
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <label class="form-label">מספרי טלפון ליצירת קשר *</label>
+                <div id="phone-list" class="space-y-3"></div>
+                <button id="add-phone-btn" onclick="addPhoneRow()" class="mt-2 text-sm font-bold hover:underline" style="color:var(--primary)">+ הוסף טלפון נוסף</button>
+            </div>
+            <div class="mt-6">
+                <label class="form-label">טלפונים בחו"ל (אופציונלי)</label>
+                <div id="intl-phone-list" class="space-y-3"></div>
+                <button id="add-intl-phone-btn" onclick="addIntlPhoneRow()" class="mt-2 text-sm font-bold hover:underline" style="color:var(--primary)">+ הוסף טלפון בחו"ל</button>
+            </div>
+        </div>
+
+        <!-- Notes (REQUIRED ask) -->
+        <div class="white-container">
+            <div class="flex items-center gap-3 mb-1">
+                <span class="section-badge">2</span>
+                <div style="font-weight:800;font-size:17px;color:var(--dark-blue);">הערות לבקשה</div>
+            </div>
+            <p style="font-size:13px;color:#64748b;margin:6px 0 12px;">יש משהו שחשוב שנדע? תאריכים גמישים, מספר נוסעים, בקשות מיוחדות — כתבו לנו כאן.</p>
+            <textarea class="form-input" id="notes" rows="4" placeholder="לדוגמא: מעוניין במחיר לזוג + ילד, גמיש בתאריכים של שבוע קדימה ואחורה..." oninput="STATE.notes=this.value"></textarea>
+        </div>
+
+        <!-- Passengers (OPTIONAL) -->
+        <div class="white-container">
+            <div class="flex items-center gap-3 mb-1">
+                <span class="section-badge">3</span>
+                <div>
+                    <div style="font-weight:800;font-size:17px;color:var(--dark-blue);">פרטי הנוסעים</div>
+                    <span class="optional-pill">אופציונלי — אבל מומלץ מאוד</span>
+                </div>
+            </div>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px 14px;margin:12px 0 16px;">
+                <p style="font-size:13px;color:#166534;line-height:1.6;margin:0;">
+                    💡 <strong>טיפ שיחסוך לך זמן וכסף:</strong> אם תמלא כבר עכשיו את פרטי הנוסעים (כולל צילום דרכון),
+                    נוכל לבדוק זמינות מדויקת ולשריין עבורך את המחיר במהירות — לפני שהמקומות נתפסים.
+                    זה לא מחייב אותך, וזה מקפיץ אותך לראש התור. 🚀
+                </p>
+            </div>
+            <div id="passenger-forms-container"></div>
+        </div>
+
+        <!-- Terms (OPTIONAL) -->
+        <div class="white-container">
+            <div class="flex items-center gap-3 mb-1">
+                <span class="section-badge">4</span>
+                <div>
+                    <div style="font-weight:800;font-size:17px;color:var(--dark-blue);">אישור תקנון וחתימה</div>
+                    <span class="optional-pill">אופציונלי</span>
+                </div>
+            </div>
+            <div id="partial-terms-box"></div>
+            <p style="font-size:13px;color:#64748b;margin:12px 0;">
+                חתימה מראש מאפשרת לנו לסגור עבורך את ההזמנה מיד כשתאשר את ההצעה — בלי עיכובים.
+            </p>
+            <label class="flex items-start gap-3 cursor-pointer mb-4" style="font-size:14px;color:#334155;line-height:1.6;">
+                <input type="checkbox" id="terms-checkbox" style="width:20px;height:20px;margin-top:2px;flex-shrink:0;accent-color:var(--primary);" onchange="STATE.termsApproved=this.checked">
+                <span>אני מאשר/ת את
+                    <a href="https://bk-tours.com/%d7%97%d7%a0%d7%95%d7%9b%d7%94-2/" target="_blank" class="text-blue-600 underline font-bold">תקנון הטיסות</a>
+                    ואת
+                    <a href="https://bk-tours.com/privacy-policy/" target="_blank" class="text-blue-600 underline font-bold">מדיניות הפרטיות</a>.
+                </span>
+            </label>
+            <div class="w-full md:w-72">
+                <label class="form-label">חתימה דיגיטלית:</label>
+                <canvas id="signature-pad" width="280" height="120" class="w-full"></canvas>
+                <button onclick="clearSignature()" class="text-xs text-red-500 mt-1 hover:underline">נקה חתימה</button>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="white-container" style="text-align:center;">
+            <button class="btn-primary" id="submit-btn" onclick="submitQuote()">שליחת בקשה להצעת מחיר</button>
+            <p style="font-size:12px;color:#94a3b8;margin:12px 0 0;">שליחת הבקשה אינה מחייבת אותך בכלום. נחזור אליך בהקדם. 🙌</p>
+        </div>
+    </div>
+
+    <script>
+    // ─────────────── CONFIG ───────────────
+    const FB = {
+        A0A0: 'https://nachman-f0d8e-default-rtdb.firebaseio.com/nachman.json',
+        A1A1: 'https://a1a1-afbf2-default-rtdb.firebaseio.com/.json',
+        A2A2: 'https://a2a2-4dec9-default-rtdb.firebaseio.com/.json',
+        A3A3: 'https://a3a3-2b272-default-rtdb.firebaseio.com/.json',
+        A4A4: 'https://a4a4-40e59-default-rtdb.firebaseio.com/.json',
+        A5A5: 'https://a5a5-baeba-default-rtdb.firebaseio.com/.json',
+        A6A6: 'https://a6a6-276c0-default-rtdb.firebaseio.com/.json',
+    };
+    // Quote webhook (reserved for this page only)
+    const QUOTE_HOOK = 'https://hook.eu2.make.com/9l9zo3hb2mm3ujmm9bamlpfcbjyd46jb';
+
+    // ─────────────── STATE ───────────────
+    const STATE = {
+        totalPassengers: 1,
+        product: '', campaign: '', priceStr: '',
+        isDeal: false, isRT: false, isOW: false,
+        dealNum: '',
+        outFlightId: '', retFlightId: '',
+        selectedFlights: [],
+        airlines: [],
+        category: null,
+        submissionId: '',
+        notes: '',
+        buyer: { fname: '', lname: '', id: '', email: '' },
+        phones: [{ num: '', note: '' }],
+        intlPhones: [],
+        passengers: [],
+        termsApproved: false,
+        signatureData: '',
+        consent: null,
+    };
+
+    // ─────────────── HELPERS ───────────────
+    async function fetchJSON(url) {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error('fetch error');
+        return r.json();
+    }
+    function flatFB(data, key) {
+        const arr = Array.isArray(data) ? data : (data && typeof data === 'object' ? Object.values(data) : []);
+        return arr.flatMap(o => {
+            if (!o || !o[key]) return [];
+            const v = o[key];
+            return Array.isArray(v) ? v : Object.values(v);
+        });
+    }
+    function escHtml(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    // ─────────────── INIT ───────────────
+    window.addEventListener('DOMContentLoaded', () => {
+        init().catch(e => { console.error('[quote] uncaught', e); revealPage(); });
+    });
+
+    async function init() {
+        const p = new URLSearchParams(window.location.search);
+        STATE.totalPassengers = Math.max(1, parseInt(p.get('Passengers')) || 1);
+        STATE.product  = p.get('flight') || p.get('product') || '';
+        STATE.priceStr = p.get('price') || '';
+        STATE.campaign = p.get('Campaign') || p.get('campaign') || '';
+
+        // Fetch everything in parallel (speed)
+        let a0raw = null, a2 = null, a3 = null, a4 = null, a5 = null, a1 = null, a6raw = null;
+        try {
+            [a0raw, a2, a3, a4, a5, a1, a6raw] = await Promise.all([
+                fetchJSON(FB.A0A0).catch(() => null),
+                fetchJSON(FB.A2A2).catch(() => null),
+                fetchJSON(FB.A3A3).catch(() => null),
+                fetchJSON(FB.A4A4).catch(() => null),
+                fetchJSON(FB.A5A5).catch(() => null),
+                fetchJSON(FB.A1A1).catch(() => null),
+                fetchJSON(FB.A6A6).catch(() => null),
+            ]);
+        } catch(e) { /* degrade gracefully — the quote form still works */ }
+
+        // Maintenance check
+        try {
+            const a0 = Array.isArray(a0raw) ? a0raw[0] : a0raw;
+            const mo = a0?.['כיבוי_האתר'];
+            if (mo && mo['מצב_פעיל_או_תחזוקה'] === 'תחזוקה') {
+                document.getElementById('loading-overlay').style.display = 'none';
+                document.getElementById('maintenance-message').innerHTML = mo['הודעת_תחזוקה'] || '';
+                document.getElementById('maintenance-container').style.display = 'block';
+                return;
+            }
+        } catch(e) {}
+
+        const allCategories = [...flatFB(a4, 'קטגוריות'), ...flatFB(a1, 'קטגוריות')];
+        const allFlights    = [...flatFB(a2, 'טיסות'),    ...flatFB(a1, 'טיסות')];
+        const allDeals      = [...flatFB(a3, 'דילים'),    ...flatFB(a1, 'דילים')];
+        STATE.airlines      = [...flatFB(a5, 'הגדרות_כלליות'), ...flatFB(a1, 'הגדרות_כלליות')];
+
+        // Parse product → resolve flights / deal (best effort; never block the quote)
+        let outFlight = null, retFlight = null, deal = null;
+        const productParts = (STATE.product || '').split(/[-,]/).map(s => s.trim()).filter(s => s && s !== 'undefined');
+        const isMultiFlight = productParts.length === 2;
+
+        const matchedDeal = (!isMultiFlight && productParts[0])
+            ? allDeals.find(d => String(d['מספר_דיל']) === productParts[0]) : null;
+
+        const findFlight = (idVal) => {
+            if (!idVal) return null;
+            const id = String(idVal);
+            return allFlights.find(f => String(f['מזהה_טיסה']) === id)
+                || allFlights.find(f => String(f['מספר_שורה']) === id) || null;
+        };
+
+        if (matchedDeal) {
+            deal = matchedDeal;
+            STATE.isDeal = true;
+            STATE.dealNum = deal['מספר_דיל'];
+            outFlight = findFlight(deal['מזהה_טיסה_הלוך']);
+            retFlight = findFlight(deal['מזהה_טיסה_חזור']);
+            STATE.isRT = !!(outFlight && retFlight);
+            STATE.category = allCategories.find(c => c['מזהה_קטגורייה'] === deal['מזהה_קטגורייה']) || null;
+        } else {
+            outFlight = findFlight(productParts[0]);
+            retFlight = productParts[1] ? findFlight(productParts[1]) : null;
+            STATE.isRT = !!retFlight;
+            STATE.isOW = !!outFlight && !retFlight;
+            if (outFlight) STATE.category = allCategories.find(c => c['מזהה_קטגורייה'] === outFlight['מזהה_קטגורייה']) || null;
+        }
+
+        // Campaign overrides category if present
+        if (STATE.campaign) {
+            const c = allCategories.find(c => c['מזהה_קטגורייה'] === STATE.campaign);
+            if (c) STATE.category = c;
+        }
+
+        STATE.outFlightId = outFlight?.['מזהה_טיסה'] || '';
+        STATE.retFlightId = retFlight?.['מזהה_טיסה'] || '';
+        STATE.selectedFlights = [outFlight, retFlight].filter(Boolean);
+
+        // Forensic consent (silent, no popups)
+        collectConsentData();
+        // Unique submission id vs A6A6
+        STATE.submissionId = generateSubmissionId(a6raw);
+
+        // Render
+        buildFlightSummary(outFlight, retFlight, deal);
+        initPassengerState();
+        renderPhoneRows();
+        renderIntlPhoneRows();
+        renderPassengers();
+        renderPartialTerms();
+        initSignature();
+        revealPage();
+    }
+
+    function revealPage() {
+        document.getElementById('loading-overlay').style.display = 'none';
+        document.getElementById('quote-root').classList.add('show');
+    }
+
+    // ─────────────── FORENSIC CONSENT ───────────────
+    function collectConsentData() {
+        try {
+            STATE.consent = {
+                timestamp_iso: new Date().toISOString(),
+                timestamp_local: new Date().toString(),
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+                language: navigator.language || '',
+                user_agent: navigator.userAgent || '',
+                platform: navigator.platform || '',
+                screen: `${screen.width}x${screen.height}`,
+                window: `${window.innerWidth}x${window.innerHeight}`,
+                referrer: document.referrer || '',
+            };
+        } catch(e) { STATE.consent = { timestamp_iso: new Date().toISOString() }; }
+    }
+
+    // ─────────────── SUBMISSION ID ───────────────
+    function generateSubmissionId(a6raw) {
+        let existing = [];
+        try { existing = flatFB(a6raw, 'מזהי_הגשה').map(String); } catch(e) {}
+        let id;
+        do { id = String(Math.floor(100000000000 + Math.random() * 899999999999)); }
+        while (existing.includes(id));
+        return id;
+    }
+
+    // ─────────────── FLIGHT SUMMARY ───────────────
+    function getAirlineInfo(hebrewName) {
+        return STATE.airlines.find(a => a['חברת_תעופה_בעברית'] === hebrewName) || null;
+    }
+    function buildP3FlightCard(f, side) {
+        if (!f) return '';
+        const airline = getAirlineInfo(f['חברת_תעופה']);
+        const airlineEn = airline ? airline['חברת_תעופה_באנגלית'] : (f['חברת_תעופה'] || '');
+        const airlineHe = f['חברת_תעופה'] || '';
+        const emphOrigin = (side === 'ret') ? 'font-size:16px;font-weight:900;color:#0f172a;' : 'font-size:13px;font-weight:700;color:#475569;';
+        const emphDest   = (side === 'out') ? 'font-size:16px;font-weight:900;color:#0f172a;' : 'font-size:13px;font-weight:700;color:#475569;';
+        return `<div class="w-full max-w-[820px]" style="margin-left:auto;margin-right:auto;margin-bottom:14px;">
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col text-right">
+                <div class="bg-[#e8e8e8] border-b border-gray-200 px-4 py-1">
+                    <span class="text-gray-600 text-[10px] font-medium">מופעל ע"י ${airlineEn} (${airlineHe}) | מספר טיסה: ${(f['מספר_טיסה'] || '').trim()} | ${f["סדיר_או_צ'ארטר"] || ''}</span>
+                </div>
+                <div class="flex-1 px-4 sm:px-8 py-3 flex items-center justify-between bg-white min-h-[90px]">
+                    <div class="text-right min-w-[70px]">
+                        <div class="text-gray-400 text-[10px] font-bold mb-1">יום ${f['יום'] || ''} | ${f['תאריך_לועזי'] || ''} | ${f['תאריך_עברי'] || ''}</div>
+                        <span style="font-size:9px;color:#94a3b8;font-weight:bold;">שעת המראה</span>
+                        <div class="text-2xl sm:text-3xl font-bold">${f['שעת_המראה'] || ''}</div>
+                        <div style="${emphOrigin}">${f['יאטא_מוצא'] || ''} - ${f['מוצא'] || ''}</div>
+                    </div>
+                    <div class="flex-1 px-3 sm:px-6 relative flex flex-col items-center">
+                        <div class="w-full h-[1.5px] bg-gray-200 relative mb-3"></div>
+                        <span class="text-gray-400 text-[10px] font-bold">${f['משך_טיסה'] || ''} | ישירה</span>
+                    </div>
+                    <div class="text-left min-w-[70px]">
+                        <div class="text-gray-400 text-[10px] font-bold mb-1 invisible">x</div>
+                        <span style="font-size:9px;color:#94a3b8;font-weight:bold;">שעת נחיתה</span>
+                        <div class="text-2xl sm:text-3xl font-bold">${f['שעת_נחיתה'] || ''}</div>
+                        <div style="${emphDest}">${f['יאטא_יעד'] || ''} - ${f['יעד'] || ''}</div>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }
+    function buildMiniFlightCard(f, direction) {
+        const airline = getAirlineInfo(f['חברת_תעופה']);
+        const airlineEn = airline ? airline['חברת_תעופה_באנגלית'] : (f['חברת_תעופה'] || '');
+        return `<div class="border rounded p-3 bg-gray-50 text-right">
+            <div class="text-[10px] text-gray-400 font-bold mb-1 border-b pb-1">${direction} | מופעל ע"י ${airlineEn} (${f['חברת_תעופה'] || ''}) | מספר טיסה: ${(f['מספר_טיסה'] || '').trim()} | ${f["סדיר_או_צ'ארטר"] || ''}</div>
+            <div class="text-[10px] text-gray-400 mb-1">יום ${f['יום'] || ''} | ${f['תאריך_לועזי'] || ''} | ${f['תאריך_עברי'] || ''}</div>
+            <div class="flex justify-between items-center">
+                <div class="min-w-[70px]">
+                    <div class="text-[9px] text-gray-400 font-bold">המראה</div>
+                    <div class="text-2xl font-bold">${f['שעת_המראה'] || ''}</div>
+                    <div class="text-xs text-gray-500 font-bold">${f['יאטא_מוצא'] || ''} - ${f['מוצא'] || ''}</div>
+                </div>
+                <div class="flex-1 flex flex-col items-center mx-4">
+                    <div class="w-full h-[1px] bg-gray-300 relative mb-1"></div>
+                    <span class="text-[9px] text-gray-400">${f['משך_טיסה'] || ''} | ישירה</span>
+                </div>
+                <div class="min-w-[70px] text-left">
+                    <div class="text-[9px] text-gray-400 font-bold">נחיתה</div>
+                    <div class="text-2xl font-bold">${f['שעת_נחיתה'] || ''}</div>
+                    <div class="text-xs text-gray-500 font-bold">${f['יאטא_יעד'] || ''} - ${f['יעד'] || ''}</div>
+                </div>
+            </div>
+        </div>`;
+    }
+    function buildDealCardP3(deal, outFlight, retFlight) {
+        const dealNum = deal['מספר_דיל'];
+        const dealTitle = deal['שם_הדיל'] || `דיל מספר ${dealNum}`;
+        const promo = deal['מחיר_מבצע'] && +deal['מחיר_מבצע'] !== 0;
+        const promoBadge = promo
+            ? `<span style="display:inline-block;background:var(--primary);color:white;font-size:10px;font-weight:bold;padding:2px 10px;border-radius:20px;">✨ מבצע מיוחד</span>` : '';
+        const outCardHtml = outFlight ? buildMiniFlightCard(outFlight, 'הלוך') : `<div class="border rounded p-3 bg-gray-50 text-center text-gray-400 text-sm">ללא טיסת הלוך</div>`;
+        const retCardHtml = retFlight ? buildMiniFlightCard(retFlight, 'חזור') : `<div class="border rounded p-3 bg-gray-50 text-center text-gray-400 text-sm">ללא טיסת חזור</div>`;
+        const descHtml = deal['תיאור_הדיל'] ? `<p style="font-size:12px;color:#475569;line-height:1.6;padding:12px 16px 0;">${deal['תיאור_הדיל']}</p>` : '';
+        return `<div class="w-full max-w-[820px]" style="margin-left:auto;margin-right:auto;background:white;border:1px solid #e2e8f0;border-top:4px solid var(--primary);border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+            <div style="background:#f8fafc;padding:10px 16px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <span style="font-weight:800;font-size:14px;color:var(--dark-blue);">${dealTitle}</span>
+                ${promoBadge}
+            </div>
+            ${descHtml}
+            <div class="p-4 flex flex-col gap-3">
+                <div style="font-size:11px;font-weight:bold;color:#64748b;padding-bottom:4px;border-bottom:1px solid #f1f5f9;">✈ טיסת הלוך</div>
+                ${outCardHtml}
+                ${retFlight ? `<div style="font-size:11px;font-weight:bold;color:#64748b;padding-bottom:4px;border-bottom:1px solid #f1f5f9;margin-top:4px;">✈ טיסת חזור</div>${retCardHtml}` : ''}
+            </div>
+        </div>`;
+    }
+    function buildFlightSummary(outFlight, retFlight, deal) {
+        const content = document.getElementById('flight-summary-content');
+        if (!content) return;
+        if (deal) {
+            content.innerHTML = buildDealCardP3(deal, outFlight, retFlight);
+        } else if (outFlight) {
+            content.innerHTML = buildP3FlightCard(outFlight, 'out') + (retFlight ? buildP3FlightCard(retFlight, 'ret') : '');
+        } else {
+            // Couldn't resolve the flight — hide the summary bar entirely
+            document.getElementById('flight-summary-bar').style.display = 'none';
+        }
+    }
+    function toggleFlightSummary() {
+        document.getElementById('flight-summary-bar').classList.toggle('open');
+        document.getElementById('flight-summary-content').classList.toggle('show');
+    }
+
+    // ─────────────── BUYER / PHONES ───────────────
+    function updateBuyer(field, val) { STATE.buyer[field] = val; }
+    function updatePhone(i, field, val) { if (STATE.phones[i]) STATE.phones[i][field] = val; }
+    function updateIntlPhone(i, field, val) { if (STATE.intlPhones[i]) STATE.intlPhones[i][field] = val; }
+
+    function renderPhoneRows() {
+        const c = document.getElementById('phone-list');
+        c.innerHTML = STATE.phones.map((ph, i) => `<div class="phone-row">
+            <input type="tel" class="form-input flex-1" placeholder="מספר טלפון" value="${escHtml(ph.num)}" oninput="updatePhone(${i},'num',this.value)">
+            <input type="text" class="form-input flex-1" placeholder='הערה (לדוגמא: זמין בערב)' value="${escHtml(ph.note)}" oninput="updatePhone(${i},'note',this.value)">
+            ${i > 0 ? `<button class="remove-phone-btn" onclick="removePhone(${i})">הסר</button>` : ''}
+        </div>`).join('');
+        document.getElementById('add-phone-btn').style.display = STATE.phones.length < 2 ? '' : 'none';
+    }
+    function renderIntlPhoneRows() {
+        const c = document.getElementById('intl-phone-list');
+        c.innerHTML = STATE.intlPhones.map((ph, i) => `<div class="phone-row">
+            <input type="tel" class="form-input flex-1" placeholder="טלפון בחו״ל" value="${escHtml(ph.num)}" oninput="updateIntlPhone(${i},'num',this.value)">
+            <input type="text" class="form-input flex-1" placeholder="הערה (אופציונלי)" value="${escHtml(ph.note)}" oninput="updateIntlPhone(${i},'note',this.value)">
+            <button class="remove-phone-btn" onclick="removeIntlPhone(${i})">הסר</button>
+        </div>`).join('');
+        document.getElementById('add-intl-phone-btn').style.display = STATE.intlPhones.length < 2 ? '' : 'none';
+    }
+    function addPhoneRow() { if (STATE.phones.length >= 2) return; STATE.phones.push({ num:'', note:'' }); renderPhoneRows(); }
+    function addIntlPhoneRow() { if (STATE.intlPhones.length >= 2) return; STATE.intlPhones.push({ num:'', note:'' }); renderIntlPhoneRows(); }
+    function removePhone(i) { STATE.phones.splice(i, 1); renderPhoneRows(); }
+    function removeIntlPhone(i) { STATE.intlPhones.splice(i, 1); renderIntlPhoneRows(); }
+
+    // ─────────────── PASSENGERS (all optional) ───────────────
+    function initPassengerState() {
+        STATE.passengers = [];
+        for (let i = 0; i < STATE.totalPassengers; i++) {
+            STATE.passengers.push({
+                id: i, fname: '', lname: '',
+                passportMethod: null, // null | 'photo' | 'manual'
+                passport: { number:'', firstName:'', lastName:'', citizenship:'', birthDate:'', birthPlace:'', issueDate:'', expiryDate:'' },
+                passportFile: null, passportFileName: '', passportDataUrl: '',
+                isOpen: i === 0,
+            });
+        }
+    }
+    function renderPassengers() {
+        const c = document.getElementById('passenger-forms-container');
+        c.innerHTML = STATE.passengers.map((p, idx) => {
+            const open = p.isOpen;
+            const subtitle = (p.fname || p.lname) ? `${p.fname} ${p.lname}`.trim() : '';
+            return `<div class="passenger-card ${open ? 'open' : ''}">
+                <div class="passenger-card-header" onclick="togglePassenger(${idx})">
+                    <div class="flex items-center gap-3">
+                        <div class="passenger-number-badge">${idx + 1}</div>
+                        <div>
+                            <div class="font-bold text-sm">נוסע ${idx + 1}</div>
+                            ${subtitle ? `<div class="text-xs" style="opacity:0.8;">${escHtml(subtitle)}</div>` : ''}
+                        </div>
+                    </div>
+                    <svg class="passenger-chevron h-4 w-4" style="color:${open?'white':'#94a3b8'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+                ${open ? passengerBody(p, idx) : ''}
+            </div>`;
+        }).join('');
+    }
+    function togglePassenger(idx) {
+        STATE.passengers[idx].isOpen = !STATE.passengers[idx].isOpen;
+        renderPassengers();
+    }
+    function passengerBody(p, idx) {
+        const uploaded = !!p.passportFile;
+        return `<div class="passenger-card-body">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                <div>
+                    <label class="form-label">שם פרטי - בעברית</label>
+                    <input type="text" class="form-input" value="${escHtml(p.fname)}" oninput="updatePassData(${idx},'fname',this.value)" placeholder="שם פרטי">
+                </div>
+                <div>
+                    <label class="form-label">שם משפחה - בעברית</label>
+                    <input type="text" class="form-input" value="${escHtml(p.lname)}" oninput="updatePassData(${idx},'lname',this.value)" placeholder="שם משפחה">
+                </div>
+            </div>
+            <div class="mb-2 p-4 rounded border" style="background:#f8fafc;border-color:#e2e8f0;">
+                <label class="form-label mb-2" style="font-size:18px;color:var(--dark-blue);">דרכון</label>
+                <input type="file" id="passport-file-${idx}" accept="image/*,application/pdf" style="display:none" onchange="handlePassportFile(${idx}, this.files)">
+                <div class="flex gap-2 mb-4">
+                    <button type="button" class="passport-method-btn ${p.passportMethod==='photo'?'active':''}" onclick="choosePassportPhoto(${idx})">
+                        ${uploaded ? `<span style="color:#16a34a;">✓ ההעלאה הושלמה</span>` : `📷 צילום דרכון<br><span class="passport-recommended">מומלץ</span>`}
+                    </button>
+                    <button type="button" class="passport-method-btn ${p.passportMethod==='manual'?'active':''}" onclick="setPassportMethod(${idx},'manual')">
+                        ✍️ הזנה ידנית
+                    </button>
+                </div>
+                ${p.passportMethod === 'manual' ? `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div><label class="form-label text-xs">מספר דרכון</label><input type="text" class="form-input" placeholder="מספר דרכון" value="${escHtml(p.passport.number)}" oninput="updatePassportField(${idx},'number',this.value)"></div>
+                        <div><label class="form-label text-xs">שם פרטי (באנגלית)</label><input type="text" class="form-input" placeholder="First Name" value="${escHtml(p.passport.firstName)}" oninput="updatePassportField(${idx},'firstName',this.value)"></div>
+                        <div><label class="form-label text-xs">שם משפחה (באנגלית)</label><input type="text" class="form-input" placeholder="Last Name" value="${escHtml(p.passport.lastName)}" oninput="updatePassportField(${idx},'lastName',this.value)"></div>
+                        <div><label class="form-label text-xs">אזרחות</label><input type="text" class="form-input" placeholder="לדוגמא: ישראל" value="${escHtml(p.passport.citizenship)}" oninput="updatePassportField(${idx},'citizenship',this.value)"></div>
+                        <div><label class="form-label text-xs">תאריך לידה</label><input type="date" class="form-input" value="${escHtml(p.passport.birthDate)}" oninput="updatePassportField(${idx},'birthDate',this.value)"></div>
+                        <div><label class="form-label text-xs">מקום לידה</label><input type="text" class="form-input" value="${escHtml(p.passport.birthPlace)}" oninput="updatePassportField(${idx},'birthPlace',this.value)"></div>
+                        <div><label class="form-label text-xs">תאריך הוצאה</label><input type="date" class="form-input" value="${escHtml(p.passport.issueDate)}" oninput="updatePassportField(${idx},'issueDate',this.value)"></div>
+                        <div><label class="form-label text-xs">תאריך פקיעת תוקף</label><input type="date" class="form-input" value="${escHtml(p.passport.expiryDate)}" oninput="updatePassportField(${idx},'expiryDate',this.value)"></div>
+                    </div>
+                ` : ''}
+            </div>
+        </div>`;
+    }
+    function updatePassData(idx, key, val) { STATE.passengers[idx][key] = val; }
+    function updatePassportField(idx, field, val) { STATE.passengers[idx].passport[field] = val; }
+    function setPassportMethod(idx, method) { STATE.passengers[idx].passportMethod = method; renderPassengers(); }
+    function choosePassportPhoto(idx) {
+        STATE.passengers[idx].passportMethod = 'photo';
+        let input = document.getElementById(`passport-file-${idx}`);
+        if (!input) { renderPassengers(); input = document.getElementById(`passport-file-${idx}`); }
+        if (input) input.click();
+    }
+    function handlePassportFile(idx, fileList) {
+        const f = fileList && fileList[0];
+        if (!f) return;
+        STATE.passengers[idx].passportFile = f;
+        STATE.passengers[idx].passportFileName = f.name || 'passport';
+        STATE.passengers[idx].passportMethod = 'photo';
+        const reader = new FileReader();
+        reader.onload = () => { STATE.passengers[idx].passportDataUrl = reader.result || ''; };
+        reader.onerror = () => { STATE.passengers[idx].passportDataUrl = ''; };
+        try { reader.readAsDataURL(f); } catch(e) { STATE.passengers[idx].passportDataUrl = ''; }
+        renderPassengers();
+    }
+
+    // ─────────────── PARTIAL TERMS (from category) ───────────────
+    function renderPartialTerms() {
+        const partial = STATE.category?.['הערה_על_הקטגורייה'] || '';
+        if (!partial) return;
+        document.getElementById('partial-terms-box').innerHTML =
+            `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:14px 16px;margin-bottom:6px;">
+                <div style="font-weight:800;font-size:14px;color:#92400e;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                    <svg style="width:18px;height:18px;flex-shrink:0;" fill="none" stroke="#b45309" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                    תנאים חלקיים
+                </div>
+                <div style="font-size:13px;color:#78350f;line-height:1.7;white-space:pre-line;">${escHtml(partial)}</div>
+            </div>`;
+    }
+
+    // ─────────────── SIGNATURE ───────────────
+    let canvas, ctx, drawing = false, sigHasInk = false;
+    function initSignature() {
+        canvas = document.getElementById('signature-pad');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        const draw = (x, y) => { ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#252941'; ctx.lineTo(x, y); ctx.stroke(); sigHasInk = true; };
+        canvas.onmousedown = e => { drawing = true; const r = canvas.getBoundingClientRect(); ctx.beginPath(); ctx.moveTo(e.clientX - r.left, e.clientY - r.top); };
+        canvas.onmousemove = e => { if (!drawing) return; const r = canvas.getBoundingClientRect(); draw(e.clientX - r.left, e.clientY - r.top); };
+        canvas.onmouseup = () => { drawing = false; captureSignature(); };
+        canvas.onmouseleave = () => { if (drawing) { drawing = false; captureSignature(); } };
+        canvas.ontouchstart = e => { e.preventDefault(); drawing = true; const r = canvas.getBoundingClientRect(), t = e.touches[0]; ctx.beginPath(); ctx.moveTo(t.clientX - r.left, t.clientY - r.top); };
+        canvas.ontouchmove = e => { e.preventDefault(); if (!drawing) return; const r = canvas.getBoundingClientRect(), t = e.touches[0]; draw(t.clientX - r.left, t.clientY - r.top); };
+        canvas.ontouchend = () => { drawing = false; captureSignature(); };
+    }
+    function captureSignature() { if (canvas && sigHasInk) { try { STATE.signatureData = canvas.toDataURL('image/png'); } catch(e) {} } }
+    function clearSignature() { if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height); sigHasInk = false; STATE.signatureData = ''; }
+
+    // ─────────────── PRODUCT TYPE ───────────────
+    function productType() {
+        if (STATE.isDeal) return 'דיל';
+        if (STATE.isRT)   return 'הלוך_וחזור';
+        const f = STATE.selectedFlights && STATE.selectedFlights[0];
+        return (f && f['כיוון'] === 'חזור') ? 'טיסה_חזור_בלבד' : 'טיסה_הלוך_בלבד';
+    }
+
+    // ─────────────── COLLECT + SUBMIT ───────────────
+    function collectQuoteData() {
+        captureSignature();
+        const filledPassengers = STATE.passengers.some(p =>
+            (p.fname || p.lname) || p.passportFile ||
+            Object.values(p.passport).some(v => String(v || '').trim()));
+
+        const d = {
+            'מזהה_הגשה': STATE.submissionId,
+            'מקור': 'בקש_הצעת_מחיר',
+            'כמות': STATE.totalPassengers,
+            'סוג_מוצר': productType(),
+            'מספר_דיל': STATE.isDeal ? STATE.dealNum : '',
+            'מזהה_טיסה_הלוך': STATE.outFlightId || '',
+            'מזהה_טיסה_חזור': STATE.retFlightId || '',
+            'מזהה_קטגורייה': STATE.category?.['מזהה_קטגורייה'] || STATE.campaign || '',
+            'כתובת_הדף': window.location.href,
+            // Buyer (required)
+            'שם_פרטי_בעל_ההזמנה': STATE.buyer.fname,
+            'שם_משפחה_בעל_ההזמנה': STATE.buyer.lname,
+            'תעודת_זהות_או_דרכון': STATE.buyer.id,
+            'אימייל': STATE.buyer.email,
+            'הערות': STATE.notes,
+            // Phones — fixed slots
+            'טלפון_1': STATE.phones[0]?.num || '',
+            'הערת_טלפון_1': STATE.phones[0]?.note || '',
+            'טלפון_2': STATE.phones[1]?.num || '',
+            'הערת_טלפון_2': STATE.phones[1]?.note || '',
+            'טלפון_חול_1': STATE.intlPhones[0]?.num || '',
+            'הערה_טלפון_חול_1': STATE.intlPhones[0]?.note || '',
+            'טלפון_חול_2': STATE.intlPhones[1]?.num || '',
+            'הערה_טלפון_חול_2': STATE.intlPhones[1]?.note || '',
+            // Optional terms + signature
+            'האם_מילא_פרטי_נוסעים': filledPassengers ? 'כן' : 'לא',
+            'האם_אישר_תקנון': STATE.termsApproved ? 'כן' : 'לא',
+            'חתימה_תמונה': STATE.signatureData || '',
+            // Forensic consent (silent)
+            'אישור_זמן': STATE.consent?.timestamp_iso || '',
+            'אישור_זמן_מקומי': STATE.consent?.timestamp_local || '',
+            'אישור_אזור_זמן': STATE.consent?.timezone || '',
+            'אישור_שפה': STATE.consent?.language || '',
+            'אישור_דפדפן': STATE.consent?.user_agent || '',
+            'אישור_מערכת': STATE.consent?.platform || '',
+            'אישור_מסך': STATE.consent?.screen || '',
+            'אישור_חלון': STATE.consent?.window || '',
+            'אישור_מקור_הפניה': STATE.consent?.referrer || '',
+        };
+        // Passengers ARRAY (optional). צילום_דרכון = actual file bytes (base64 data URL).
+        const passengers = STATE.passengers.map(pa => ({
+            'שם_פרטי_בעברית': pa.fname || '',
+            'שם_משפחה_בעברית': pa.lname || '',
+            'צילום_דרכון': pa.passportDataUrl || '',
+            'דרכון_מספר': pa.passport.number || '',
+            'דרכון_שם_פרטי': pa.passport.firstName || '',
+            'דרכון_שם_משפחה': pa.passport.lastName || '',
+            'דרכון_אזרחות': pa.passport.citizenship || '',
+            'דרכון_תאריך_לידה': pa.passport.birthDate || '',
+            'דרכון_מקום_לידה': pa.passport.birthPlace || '',
+            'דרכון_תאריך_הוצאה': pa.passport.issueDate || '',
+            'דרכון_תאריך_פקיעה': pa.passport.expiryDate || '',
+        }));
+        d['נוסעים'] = JSON.stringify(passengers);
+        return d;
+    }
+
+    function postWebhook(url, paramsObj) {
+        const body = new URLSearchParams();
+        Object.keys(paramsObj).forEach(k => body.append(k, paramsObj[k] == null ? '' : String(paramsObj[k])));
+        return fetch(url, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: body.toString(),
+        });
+    }
+
+    function validateBuyer() {
+        const b = STATE.buyer;
+        if (!b.fname.trim() || !b.lname.trim()) { alert('נא למלא שם פרטי ושם משפחה'); return false; }
+        if (!b.email.trim()) { alert('נא למלא כתובת אימייל כדי שנוכל לחזור אליך'); return false; }
+        if (!STATE.phones.some(ph => String(ph.num || '').trim())) { alert('נא למלא לפחות מספר טלפון אחד'); return false; }
+        return true;
+    }
+
+    async function submitQuote() {
+        if (!validateBuyer()) return;
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = true; btn.textContent = 'שולח...';
+        try {
+            await postWebhook(QUOTE_HOOK, collectQuoteData());
+        } catch(e) { /* no-cors: ignore */ }
+        showSuccess();
+    }
+
+    function showSuccess() {
+        const root = document.getElementById('quote-root');
+        root.innerHTML = `<div class="white-container" style="text-align:center;border-top:4px solid #16a34a;padding:48px 30px;">
+            <div style="font-size:64px;margin-bottom:12px;">✅</div>
+            <h2 style="font-size:26px;font-weight:800;color:var(--dark-blue);margin-bottom:10px;">הבקשה נשלחה בהצלחה!</h2>
+            <p style="font-size:16px;color:#475569;line-height:1.7;margin-bottom:20px;">
+                תודה רבה! קיבלנו את הבקשה שלך להצעת מחיר. נציג שלנו יחזור אליך בהקדם האפשרי עם ההצעה הטובה ביותר. 🙌
+            </p>
+            <a href="https://bk-tours.com/" class="btn-ghost" style="display:inline-block;text-decoration:none;">חזרה לדף הבית</a>
+        </div>`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,2488 @@
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BK Admin</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap');
+
+#bka input[type=number]::-webkit-outer-spin-button,
+#bka input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+#bka input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+#bka * { box-sizing: border-box; }
+#bka { font-family: 'Heebo', sans-serif; direction: rtl; text-align: right; background: #f2f4f8; border-radius: 10px; overflow: hidden; }
+#bka .shell { display: flex; min-height: 600px; }
+
+#bka .sb {
+  width: 64px; background: #14172b;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 0; gap: 4px; flex-shrink: 0;
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
+}
+#bka .sb-btn {
+  width: 50px; height: 50px; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; transition: background 0.15s; position: relative; gap: 3px;
+}
+#bka .sb-btn:hover { background: rgba(255,255,255,0.07); }
+#bka .sb-btn.on { background: rgba(255,104,26,0.25); }
+#bka .sb-btn svg { width: 20px; height: 20px; color: rgba(255,255,255,0.3); flex-shrink: 0; }
+#bka .sb-btn.on svg { color: #ff681a; }
+#bka .sb-label { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.25); letter-spacing: 0.2px; text-align: center; }
+#bka .sb-btn.on .sb-label { color: #ff8c4a; }
+#bka .sb-sep { width: 26px; height: 1px; background: rgba(255,255,255,0.07); margin: 4px 0; }
+
+#bka .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#bka .content { flex: 1; overflow-y: auto; }
+#bka .page { display: none; padding: 20px; }
+#bka .page.on { display: block; }
+
+#bka .sh { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; gap: 10px; flex-wrap: wrap; }
+#bka .sh h2 { font-size: 18px; font-weight: 800; color: #252941; margin: 0; }
+#bka .sh p { font-size: 12px; color: #64748b; margin: 2px 0 0; }
+#bka .sh-r { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#bka .camp-badge { display: inline-flex; align-items: center; gap: 6px; background: #fff7f2; border: 1.5px solid #ff681a; color: #ff681a; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 800; margin-top: 4px; }
+
+#bka .card { background: #fff; border: 1px solid #e8ecf3; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); margin-bottom: 12px; }
+#bka .card-bar { background: #f8fafc; border-bottom: 1px solid #e8ecf3; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; border-radius: 10px 10px 0 0; }
+#bka .card-bar-t { font-size: 13px; font-weight: 800; color: #252941; }
+#bka .card-body { padding: 16px; }
+
+#bka .fg { display: flex; flex-direction: column; gap: 3px; }
+#bka .fg label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.3px; }
+#bka .fg .sub-label { font-size: 9px; color: #94a3b8; font-style: italic; text-transform: none; letter-spacing: 0; margin-top: -2px; }
+#bka .fg input, #bka .fg select, #bka .fg textarea {
+  padding: 7px 10px; border: 1.5px solid #dde3ee !important;
+  border-radius: 7px; font-family: inherit; font-size: 13px; color: #14172b;
+  background: white; transition: border-color 0.15s, box-shadow 0.15s; width: 100%; outline: none;
+}
+#bka .fg input:focus, #bka .fg select:focus, #bka .fg textarea:focus {
+  border-color: #ff681a !important; box-shadow: 0 0 0 3px rgba(255,104,26,0.1);
+}
+#bka .fg textarea { resize: vertical; min-height: 68px; }
+#bka .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#bka .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+#bka .g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
+
+#bka .btn {
+  font-family: inherit; font-size: 12px; font-weight: 700;
+  padding: 7px 14px; border-radius: 7px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: all 0.15s; border: none; white-space: nowrap;
+}
+#bka .bo { background: #ff681a; color: white; }
+#bka .bo:hover { filter: brightness(0.9); }
+#bka .bg { background: white; border: 1.5px solid #e8ecf3 !important; color: #252941; }
+#bka .bg:hover { background: #f8fafc; }
+#bka .bd { background: #fef2f2; border: 1.5px solid #fecaca !important; color: #dc2626; }
+#bka .bd:hover { background: #fee2e2; }
+#bka .btn-sm { padding: 5px 10px; font-size: 11px; }
+#bka .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 5px; }
+#bka .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+#bka .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+#bka .bv { background: #dcfce7; color: #15803d; }
+#bka .bi { background: #f1f5f9; color: #475569; }
+#bka .br { background: #fee2e2; color: #b91c1c; }
+#bka .bb { background: #eff6ff; color: #1d4ed8; }
+#bka .bp { background: #fdf4ff; color: #7c3aed; }
+
+#bka .tog { position: relative; display: inline-flex; align-items: center; cursor: pointer; gap: 8px; }
+#bka .tog-i { opacity: 0; width: 0; height: 0; position: absolute; }
+#bka .tog-t { width: 34px; height: 19px; background: #cbd5e1; border-radius: 20px; transition: background 0.2s; position: relative; flex-shrink: 0; }
+#bka .tog-t::after { content: ''; position: absolute; top: 2.5px; right: 2.5px; width: 14px; height: 14px; background: white; border-radius: 50%; transition: transform 0.2s; }
+#bka .tog-i:checked + .tog-t { background: #ff681a; }
+#bka .tog-i:checked + .tog-t::after { transform: translateX(-15px); }
+#bka .tog-l { font-size: 13px; font-weight: 600; }
+
+#bka .cat-row { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid #f1f5f9; }
+#bka .cat-row:last-child { border-bottom: none; }
+#bka .cat-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+#bka .cat-name { font-weight: 700; font-size: 13px; }
+
+#bka .fl-card { border: 1.5px solid #e8ecf3; border-radius: 9px; background: white; margin-bottom: 10px; }
+#bka .fl-head { padding: 14px 16px; display: flex; align-items: flex-start; gap: 10px; border-radius: 9px; flex-wrap: wrap; }
+#bka .fl-body { padding: 14px 16px; border-top: 1px solid #f1f5f9; }
+#bka .fl-body.hide { display: none; }
+#bka .sec-sub { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid #f1f5f9; }
+
+#bka .inv-chip { border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 70px; }
+#bka .inv-chip-val { font-size: 22px; font-weight: 900; line-height: 1; }
+#bka .inv-chip-lbl { font-size: 9px; font-weight: 700; margin-top: 3px; text-align: center; line-height: 1.2; }
+#bka .inv-total { background: linear-gradient(135deg, #252941, #3d4872); color: white; }
+#bka .inv-none { background: #f1f5f9; color: #475569; }
+#bka .inv-trl { background: #eff6ff; color: #1d4ed8; }
+#bka .inv-bag { background: #fdf4ff; color: #7c3aed; }
+#bka .inv-both { background: #fff7ed; color: #c2410c; }
+#bka .inv-travel { background: #f0fdf4; color: #15803d; }
+
+#bka .dl-card { border: 1.5px solid #e8ecf3; border-radius: 9px; margin-bottom: 10px; overflow: hidden; }
+#bka .dl-head { padding: 10px 16px; background: linear-gradient(135deg, #252941, #3d4872); color: white; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+#bka .dl-title { font-weight: 800; font-size: 14px; }
+#bka .dl-price { font-size: 20px; font-weight: 900; color: #ff8c4a; }
+
+#bka .modal-wrap {
+  display: none; position: fixed; inset: 0;
+  background: rgba(20,23,43,0.6); z-index: 9000;
+  align-items: flex-start; justify-content: center;
+  padding: 40px 16px; overflow-y: auto;
+}
+#bka .modal-wrap.on { display: flex; }
+#bka .modal-box { background: white; border-radius: 12px; width: 100%; max-width: 560px; box-shadow: 0 30px 70px rgba(0,0,0,0.25); position: relative; }
+#bka .modal-head { padding: 16px 20px; border-bottom: 1px solid #e8ecf3; display: flex; align-items: center; justify-content: space-between; }
+#bka .modal-head h3 { font-size: 15px; font-weight: 800; margin: 0; }
+#bka .modal-close { width: 28px; height: 28px; border-radius: 7px; border: none; background: #f1f5f9; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+#bka .modal-close:hover { background: #e2e8f0; }
+#bka .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 11px; max-height: 70vh; overflow-y: auto; }
+#bka .modal-foot { padding: 14px 20px; border-top: 1px solid #e8ecf3; display: flex; gap: 8px; justify-content: flex-end; }
+#bka .modal-box.wide { max-width: 700px; }
+#bka .modal-box.xlwide { max-width: 820px; }
+
+#bka .toast-wrap { position: fixed; bottom: 16px; left: 16px; display: flex; flex-direction: column; gap: 7px; z-index: 99999; pointer-events: none; }
+#bka .toast { padding: 10px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; color: white; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); animation: bka-ti 0.25s ease; }
+@keyframes bka-ti { from{transform:translateY(12px);opacity:0} to{transform:translateY(0);opacity:1} }
+#bka .t-ok { background: #059669; }
+#bka .t-err { background: #dc2626; }
+#bka .t-info { background: #252941; }
+
+#bka .dash-stat { background: white; border: 1px solid #e8ecf3; border-radius: 10px; padding: 16px; }
+#bka .dash-stat-val { font-size: 28px; font-weight: 900; color: #252941; }
+#bka .dash-stat-lbl { font-size: 11px; color: #64748b; font-weight: 600; }
+#bka .hold-card { border-radius: 8px; padding: 12px; margin-bottom: 8px; font-size: 11px; }
+#bka .hold-card.green { background: #f0fdf4; border: 1px solid #bbf7d0; }
+#bka .hold-card.red { background: #fef2f2; border: 1px solid #fecaca; }
+#bka .hold-card-title { font-weight: 800; font-size: 12px; margin-bottom: 6px; }
+#bka .hold-card.green .hold-card-title { color: #15803d; }
+#bka .hold-card.red .hold-card-title { color: #b91c1c; }
+#bka .hold-row { display: flex; gap: 6px; margin-bottom: 3px; color: #374151; }
+#bka .hold-key { color: #6b7280; min-width: 100px; }
+
+#bka .drag-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: white; border: 1.5px solid #e8ecf3; border-radius: 8px; margin-bottom: 8px; cursor: grab; user-select: none; transition: box-shadow 0.15s, opacity 0.15s; }
+#bka .drag-item:active { cursor: grabbing; }
+#bka .drag-item.dragging { opacity: 0.4; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+#bka .drag-item.drag-over { border-color: #ff681a; background: #fff7f2; }
+#bka .drag-handle { color: #94a3b8; font-size: 16px; cursor: grab; padding: 2px 4px; }
+#bka .drag-default-zone { min-height: 52px; border: 2px dashed #e2e8f0; border-radius: 8px; padding: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #94a3b8; margin-bottom: 12px; transition: all 0.2s; }
+#bka .drag-default-zone.drag-active { border-color: #ff681a; background: #fff7f2; }
+#bka .drag-default-zone.has-item { border-color: #ff681a; background: #fff7f2; color: #252941; font-weight: 700; }
+
+#bka .side-panel {
+  position: fixed; top: 0; left: 0; width: 380px; height: 100vh;
+  background: white; border-right: 1px solid #e8ecf3;
+  box-shadow: 4px 0 20px rgba(0,0,0,0.1); z-index: 8000;
+  transform: translateX(-100%); transition: transform 0.25s;
+  display: flex; flex-direction: column;
+}
+#bka .side-panel.on { transform: translateX(0); }
+#bka .side-panel-head { padding: 16px 18px; border-bottom: 1px solid #e8ecf3; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+#bka .side-panel-body { flex: 1; overflow-y: auto; padding: 14px; }
+
+#bka .sec-divider { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; }
+#bka .sec-divider-line { flex: 1; height: 1px; background: #e2e8f0; }
+#bka .sec-divider-txt { font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.7px; }
+
+#bka .rich-toolbar { display: flex; gap: 4px; flex-wrap: wrap; background: #f8fafc; border: 1.5px solid #dde3ee; border-bottom: none; border-radius: 7px 7px 0 0; padding: 6px 8px; }
+#bka .rich-toolbar button { background: white; border: 1px solid #e2e8f0 !important; border-radius: 4px; padding: 3px 8px; font-size: 12px; cursor: pointer; font-family: inherit; font-weight: 600; color: #374151; transition: all 0.1s; }
+#bka .rich-toolbar button:hover { background: #ff681a; color: white; border-color: #ff681a !important; }
+#bka .rich-toolbar select { background: white; border: 1px solid #e2e8f0 !important; border-radius: 4px; padding: 3px 6px; font-size: 11px; cursor: pointer; font-family: inherit; color: #374151; }
+#bka .rich-editor { border: 1.5px solid #dde3ee; border-top: none; border-radius: 0 0 7px 7px; padding: 10px; min-height: 120px; font-family: inherit; font-size: 13px; color: #14172b; background: white; outline: none; }
+#bka .rich-editor:focus { border-color: #ff681a !important; box-shadow: 0 0 0 3px rgba(255,104,26,0.1); }
+
+#bka .hold-type-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+#bka .hold-type-table th { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; padding: 4px 8px; text-align: right; }
+#bka .hold-type-table td { padding: 5px 8px; border-top: 1px solid #f1f5f9; }
+#bka .hold-type-table td input { padding: 5px 8px; border: 1.5px solid #dde3ee !important; border-radius: 6px; width: 80px; font-family: inherit; font-size: 12px; color: #14172b; background: white; outline: none; }
+#bka .hold-type-table td input:focus { border-color: #ff681a !important; }
+#bka .hold-type-table td .max-label { font-size: 10px; color: #94a3b8; margin-right: 4px; }
+
+#bka .multi-select-wrap { border: 1.5px solid #dde3ee; border-radius: 7px; background: white; overflow: hidden; }
+#bka .multi-select-opt { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; font-size: 13px; transition: background 0.1s; border-bottom: 1px solid #f1f5f9; }
+#bka .multi-select-opt:last-child { border-bottom: none; }
+#bka .multi-select-opt:hover { background: #f8fafc; }
+#bka .multi-select-opt input[type=checkbox] { width: 14px; height: 14px; accent-color: #ff681a; flex-shrink: 0; }
+
+#bka .funnel-card { background: white; border: 1px solid #e8ecf3; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+#bka .funnel-step { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+#bka .funnel-step:last-child { border-bottom: none; }
+#bka .funnel-bar-bg { flex: 1; height: 8px; background: #f1f5f9; border-radius: 10px; overflow: hidden; }
+#bka .funnel-bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #ff681a, #ff8c4a); }
+#bka .funnel-num { font-size: 16px; font-weight: 900; color: #252941; min-width: 50px; text-align: left; }
+#bka .funnel-label { font-size: 12px; font-weight: 700; color: #252941; min-width: 200px; }
+#bka .funnel-device { font-size: 10px; color: #94a3b8; margin-top: 1px; }
+
+#bka .airline-card { border: 1.5px solid #e8ecf3; border-radius: 9px; background: white; margin-bottom: 10px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+#bka .airline-name-he { font-weight: 800; font-size: 14px; color: #252941; }
+#bka .airline-name-en { font-size: 12px; color: #64748b; font-weight: 600; }
+
+#bka .countdown-bubble {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: white; border-radius: 16px; padding: 32px 40px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.3); z-index: 99998;
+  text-align: center; display: none;
+}
+#bka .countdown-bubble.on { display: block; }
+#bka .countdown-overlay { position: fixed; inset: 0; background: rgba(20,23,43,0.5); z-index: 99997; display: none; }
+#bka .countdown-overlay.on { display: block; }
+
+#bka .loading-overlay { position: absolute; inset: 0; background: rgba(242,244,248,0.8); display: flex; align-items: center; justify-content: center; z-index: 100; border-radius: 10px; }
+#bka .loading-spinner { width: 36px; height: 36px; border: 3px solid #e8ecf3; border-top-color: #ff681a; border-radius: 50%; animation: bka-spin 0.7s linear infinite; }
+@keyframes bka-spin { to { transform: rotate(360deg); } }
+
+@media(max-width:640px) {
+  #bka .g4 { grid-template-columns: 1fr 1fr; }
+  #bka .g3 { grid-template-columns: 1fr 1fr; }
+  #bka .sh { flex-direction: column; align-items: flex-start; }
+  #bka .sb { width: 52px; }
+  #bka .sb-label { display: none; }
+  #bka .side-panel { width: 100vw; }
+}
+</style>
+</head>
+<body style="margin:0;padding:16px;background:#e9ecf1;">
+<div id="bka" style="position:relative;">
+
+  <div class="loading-overlay" id="bka-loading">
+    <div style="text-align:center;">
+      <div class="loading-spinner" style="margin:0 auto 12px;"></div>
+      <div style="font-size:13px;font-weight:700;color:#64748b;">טוען נתונים...</div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- SIDEBAR -->
+    <aside class="sb">
+      <div class="sb-btn on" onclick="bNav('dash',this)" id="nav-dash">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="sb-label">דאשבורד</span>
+      </div>
+      <div class="sb-btn" onclick="bNav('flights',this)" id="nav-flights">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+        <span class="sb-label">טיסות</span>
+      </div>
+      <div class="sb-btn" onclick="bNav('deals',this)" id="nav-deals">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="sb-label">דילים</span>
+      </div>
+      <div class="sb-btn" onclick="bNav('cats',this)" id="nav-cats">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a2 2 0 012-2z"/></svg>
+        <span class="sb-label">קטגוריות</span>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="content">
+
+        <!-- ════ DASHBOARD ════ -->
+        <div class="page on" id="pg-dash">
+          <div class="sh">
+            <div>
+              <h2>דאשבורד</h2>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
+                <span style="font-size:12px;color:#64748b;font-weight:500;">קמפיין:</span>
+                <div class="camp-badge">
+                  <span id="camp-name-display">טוען...</span>
+                  <button class="btn bg btn-xs" style="padding:1px 6px;font-size:10px;" onclick="openM('m-camp-select')">✏️ שנה</button>
+                </div>
+              </div>
+            </div>
+            <div class="sh-r">
+              <button class="btn bg btn-sm" onclick="openM('m-maintenance')">🔧 נעילת האתר – תחזוקה</button>
+              <button class="btn bo" onclick="openM('m-hold')">🔒 תפוס מלאי</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px;">
+            <div class="dash-stat">
+              <div class="dash-stat-val" id="ds-total">0</div>
+              <div class="dash-stat-lbl">✈️ סה"כ מלאי טיסות</div>
+            </div>
+            <div class="dash-stat">
+              <div class="dash-stat-val" id="ds-out-inv" style="color:#3b82f6;">0</div>
+              <div class="dash-stat-lbl">🛫 מלאי טיסות הלוך</div>
+            </div>
+            <div class="dash-stat">
+              <div class="dash-stat-val" id="ds-ret-inv" style="color:#8b5cf6;">0</div>
+              <div class="dash-stat-lbl">🛬 מלאי טיסות חזור</div>
+            </div>
+            <div class="dash-stat">
+              <div class="dash-stat-val" id="ds-out-hold" style="color:#f59e0b;">0</div>
+              <div class="dash-stat-lbl">🔒 טיסות הלוך תפוסות</div>
+              <div style="font-size:10px;color:#94a3b8;margin-top:3px;">נסיעות פנים: <span id="ds-out-travel-hold">0</span></div>
+            </div>
+            <div class="dash-stat">
+              <div class="dash-stat-val" id="ds-ret-hold" style="color:#ef4444;">0</div>
+              <div class="dash-stat-lbl">🔒 טיסות חזור תפוסות</div>
+              <div style="font-size:10px;color:#94a3b8;margin-top:3px;">נסיעות פנים: <span id="ds-ret-travel-hold">0</span></div>
+            </div>
+            <div class="dash-stat" style="cursor:pointer;" onclick="toggleHoldsPanel()">
+              <div class="dash-stat-val" id="ds-total-hold" style="color:#f59e0b;">0</div>
+              <div class="dash-stat-lbl">🔒 כל התפיסות &nbsp;<span style="font-size:10px;color:#ff681a;font-weight:800;">הצג פרטים ›</span></div>
+            </div>
+          </div>
+
+          <!-- Analytics -->
+          <div class="funnel-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <div style="font-size:14px;font-weight:800;color:#252941;">📊 נתוני כניסות לאתר</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:11px;color:#64748b;" id="analytics-last-updated">הנתונים מעודכנים לתאריך: —</span>
+                <button class="btn bg btn-xs" onclick="refreshAnalytics()">🔄 רענן נתונים</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+              <button class="btn btn-xs" id="af-today" style="background:#fff7f2;border:1.5px solid #ff681a!important;color:#ff681a;font-weight:800;" onclick="setAnalyticsFilter('today')">היום האחרון</button>
+              <button class="btn bg btn-xs" id="af-week" onclick="setAnalyticsFilter('week')">השבוע האחרון</button>
+              <button class="btn bg btn-xs" id="af-month" onclick="setAnalyticsFilter('month')">החודש האחרון</button>
+              <div style="display:flex;align-items:center;gap:4px;margin-right:4px;">
+                <input type="date" id="af-from" style="padding:3px 6px;border:1.5px solid #dde3ee;border-radius:5px;font-family:inherit;font-size:11px;color:#252941;outline:none;direction:ltr;">
+                <span style="font-size:11px;color:#64748b;">עד</span>
+                <input type="date" id="af-to" style="padding:3px 6px;border:1.5px solid #dde3ee;border-radius:5px;font-family:inherit;font-size:11px;color:#252941;outline:none;direction:ltr;">
+                <button class="btn bo btn-xs" onclick="setAnalyticsFilter('custom')">הצג</button>
+              </div>
+            </div>
+            <div id="analytics-funnel"></div>
+          </div>
+
+          <!-- Airlines section -->
+          <div class="funnel-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+              <div style="font-size:14px;font-weight:800;color:#252941;">✈️ חוקי כבודה חברות תעופה</div>
+              <button class="btn bo btn-sm" onclick="openAirlineModal()">+ הוסף חברת תעופה חדשה</button>
+            </div>
+            <div id="airlines-list">
+              <div style="text-align:center;padding:20px;color:#94a3b8;font-size:13px;">טוען...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ════ FLIGHTS ════ -->
+        <div class="page" id="pg-flights">
+          <div class="sh">
+            <div>
+              <h2>טיסות</h2>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
+                <span style="font-size:12px;color:#64748b;font-weight:500;">קמפיין:</span>
+                <div class="camp-badge">
+                  <span class="camp-name-ref">טוען...</span>
+                  <button class="btn bg btn-xs" style="padding:1px 6px;font-size:10px;" onclick="openM('m-camp-select')">✏️ שנה</button>
+                </div>
+              </div>
+            </div>
+            <div class="sh-r">
+              <button class="btn bo btn-sm" onclick="openFlModal('out')">+ הוסף טיסה הלוך</button>
+              <button class="btn bo btn-sm" onclick="openFlModal('ret')">+ הוסף טיסה חזור</button>
+            </div>
+          </div>
+          <div class="sec-divider"><div class="sec-divider-line"></div><div class="sec-divider-txt">✈️ טיסות הלוך</div><div class="sec-divider-line"></div></div>
+          <div id="flights-out-list"></div>
+          <div class="sec-divider"><div class="sec-divider-line"></div><div class="sec-divider-txt">↩️ טיסות חזור</div><div class="sec-divider-line"></div></div>
+          <div id="flights-ret-list"></div>
+        </div>
+
+        <!-- ════ DEALS ════ -->
+        <div class="page" id="pg-deals">
+          <div class="sh">
+            <div>
+              <h2>דילים</h2>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
+                <span style="font-size:12px;color:#64748b;font-weight:500;">קמפיין:</span>
+                <div class="camp-badge">
+                  <span class="camp-name-ref">טוען...</span>
+                  <button class="btn bg btn-xs" style="padding:1px 6px;font-size:10px;" onclick="openM('m-camp-select')">✏️ שנה</button>
+                </div>
+              </div>
+            </div>
+            <div class="sh-r">
+              <button class="btn bo btn-sm" onclick="openNewDlModal()">+ דיל חדש</button>
+            </div>
+          </div>
+          <div id="deals-list"></div>
+        </div>
+
+        <!-- ════ CATEGORIES ════ -->
+        <div class="page" id="pg-cats">
+          <div class="sh">
+            <div><h2>קטגוריות</h2></div>
+            <div class="sh-r">
+              <button class="btn bo btn-sm" onclick="openNewCatModal()">+ קטגוריה חדשה</button>
+            </div>
+          </div>
+          <div class="card"><div id="cats-list"></div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- HOLDS SIDE PANEL -->
+  <div class="side-panel" id="holds-panel">
+    <div class="side-panel-head">
+      <span style="font-size:14px;font-weight:800;color:#252941;">🔒 מלאי תפוס</span>
+      <button class="modal-close" onclick="toggleHoldsPanel()">✕</button>
+    </div>
+    <div class="side-panel-body" id="holds-panel-body">
+      <div style="text-align:center;padding:20px;color:#94a3b8;font-size:13px;">טוען...</div>
+    </div>
+  </div>
+  <div id="panel-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:7999;" onclick="toggleHoldsPanel()"></div>
+
+  <!-- ════ MODALS ════ -->
+
+  <!-- Camp select -->
+  <div class="modal-wrap" id="m-camp-select">
+    <div class="modal-box">
+      <div class="modal-head"><h3>בחר קמפיין</h3><button class="modal-close" onclick="closeM('m-camp-select')">✕</button></div>
+      <div class="modal-body" id="camp-select-body">
+        <div style="text-align:center;color:#94a3b8;font-size:13px;">טוען קטגוריות...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maintenance -->
+  <div class="modal-wrap" id="m-maintenance">
+    <div class="modal-box wide">
+      <div class="modal-head"><h3>🔧 נעילת האתר – תחזוקה</h3><button class="modal-close" onclick="closeM('m-maintenance')">✕</button></div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #e8ecf3;border-radius:8px;padding:12px 16px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#252941;">מצב האתר</div>
+            <div id="maint-status-label" style="font-size:11px;color:#15803d;font-weight:700;margin-top:2px;">✅ פעיל</div>
+          </div>
+          <label class="tog">
+            <input type="checkbox" class="tog-i" id="maint-toggle" onchange="updateMaintStatus()">
+            <div class="tog-t"></div>
+            <span class="tog-l" id="maint-tog-label">עבור לתחזוקה</span>
+          </label>
+        </div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:4px;">ערוך את הודעת התחזוקה:</div>
+        <div class="rich-toolbar">
+          <button onclick="mExec('bold')"><b>B</b></button>
+          <button onclick="mExec('italic')"><i>I</i></button>
+          <button onclick="mExec('underline')"><u>U</u></button>
+          <select onchange="mExec('fontSize',this.value);this.value=''">
+            <option value="">גודל</option><option value="1">קטן</option><option value="3">רגיל</option><option value="5">גדול</option><option value="7">ענק</option>
+          </select>
+          <select onchange="mExec('foreColor',this.value);this.value=''">
+            <option value="">צבע</option><option value="#000000">שחור</option><option value="#dc2626">אדום</option><option value="#2563eb">כחול</option><option value="#15803d">ירוק</option><option value="#ff681a">כתום</option>
+          </select>
+          <button onclick="mExec('justifyRight')">⬌ ימין</button>
+          <button onclick="mExec('justifyCenter')">⬌ מרכז</button>
+          <button onclick="insertMaintLink()">🔗 קישור</button>
+          <button onclick="mExec('removeFormat')">✕ נקה</button>
+        </div>
+        <div class="rich-editor" id="maint-editor" contenteditable="true" dir="rtl">
+          <p style="text-align:center;font-size:large;"><strong>⚙️ האתר בתחזוקה זמנית</strong></p>
+          <p style="text-align:center;">אנו עורכים עדכונים ושיפורים באתר.</p>
+          <p style="text-align:center;">נחזור בקרוב! לפניות דחופות ניתן לפנות בטלפון.</p>
+          <p style="text-align:center;color:#64748b;font-size:small;">תודה על הסבלנות 🙏</p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn bg btn-sm" onclick="closeM('m-maintenance')">ביטול</button>
+        <button class="btn bo btn-sm" onclick="sendMaintenance()">עדכן</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hold -->
+  <div class="modal-wrap" id="m-hold">
+    <div class="modal-box wide">
+      <div class="modal-head"><h3>🔒 תפוס מלאי</h3><button class="modal-close" onclick="closeM('m-hold')">✕</button></div>
+      <div class="modal-body">
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:12px;">
+          <div class="sec-sub" style="margin-bottom:10px;">✈️ טיסת הלוך</div>
+          <div class="fg" style="margin-bottom:8px;">
+            <label>טיסה</label>
+            <select id="h-out-fl" onchange="onHoldFlightChange('out')">
+              <option value="" disabled selected style="color:#94a3b8;">בחר מתוך הרשימה…</option>
+            </select>
+          </div>
+          <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">איזה סוג</div>
+          <table class="hold-type-table">
+            <thead><tr><th>סוג</th><th>כמות</th><th>זמין</th></tr></thead>
+            <tbody>
+              <tr><td>ללא כבודה</td><td><input type="number" id="h-out-none" value="0" min="0"></td><td><span class="max-label" id="h-out-none-max">—</span></td></tr>
+              <tr><td>כולל טרולי</td><td><input type="number" id="h-out-trl" value="0" min="0"></td><td><span class="max-label" id="h-out-trl-max">—</span></td></tr>
+              <tr><td>כולל מזוודה</td><td><input type="number" id="h-out-bag" value="0" min="0"></td><td><span class="max-label" id="h-out-bag-max">—</span></td></tr>
+              <tr><td>כולל טרולי ומזוודה</td><td><input type="number" id="h-out-both" value="0" min="0"></td><td><span class="max-label" id="h-out-both-max">—</span></td></tr>
+            </tbody>
+          </table>
+          <div class="fg" style="margin-top:8px;"><label>כמות נסיעות פנים <span id="h-out-travel-max" style="color:#94a3b8;font-size:10px;">(זמין: —)</span></label><input type="number" id="h-out-travel" value="0" min="0"></div>
+          <div class="fg" style="margin-top:8px;"><label>מוצרים להוסיף (אופציונלי)</label><input type="text" id="h-out-prod" placeholder="טרולי, מזוודה..."></div>
+        </div>
+
+        <div style="background:#fdf4ff;border:1px solid #e9d5ff;border-radius:8px;padding:12px;">
+          <div class="sec-sub" style="margin-bottom:10px;">↩️ טיסת חזור</div>
+          <div class="fg" style="margin-bottom:8px;">
+            <label>טיסה</label>
+            <select id="h-ret-fl" onchange="onHoldFlightChange('ret')">
+              <option value="" disabled selected style="color:#94a3b8;">בחר מתוך הרשימה…</option>
+            </select>
+          </div>
+          <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">איזה סוג</div>
+          <table class="hold-type-table">
+            <thead><tr><th>סוג</th><th>כמות</th><th>זמין</th></tr></thead>
+            <tbody>
+              <tr><td>ללא כבודה</td><td><input type="number" id="h-ret-none" value="0" min="0"></td><td><span class="max-label" id="h-ret-none-max">—</span></td></tr>
+              <tr><td>כולל טרולי</td><td><input type="number" id="h-ret-trl" value="0" min="0"></td><td><span class="max-label" id="h-ret-trl-max">—</span></td></tr>
+              <tr><td>כולל מזוודה</td><td><input type="number" id="h-ret-bag" value="0" min="0"></td><td><span class="max-label" id="h-ret-bag-max">—</span></td></tr>
+              <tr><td>כולל טרולי ומזוודה</td><td><input type="number" id="h-ret-both" value="0" min="0"></td><td><span class="max-label" id="h-ret-both-max">—</span></td></tr>
+            </tbody>
+          </table>
+          <div class="fg" style="margin-top:8px;"><label>כמות נסיעות פנים <span id="h-ret-travel-max" style="color:#94a3b8;font-size:10px;">(זמין: —)</span></label><input type="number" id="h-ret-travel" value="0" min="0"></div>
+          <div class="fg" style="margin-top:8px;"><label>מוצרים להוסיף (אופציונלי)</label><input type="text" id="h-ret-prod" placeholder="טרולי, מזוודה..."></div>
+        </div>
+
+        <div class="g2">
+          <div class="fg">
+            <label>לכמה שעות לשמור</label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn bg btn-xs" onclick="adjHours(-1)">−</button>
+              <input type="number" id="h-hours" value="24" style="width:60px;text-align:center;">
+              <button class="btn bg btn-xs" onclick="adjHours(1)">+</button>
+              <button class="btn bg btn-xs" onclick="document.getElementById('h-hours').value=24">24</button>
+              <button class="btn bg btn-xs" onclick="document.getElementById('h-hours').value=48">48</button>
+            </div>
+          </div>
+          <div class="fg"><label>מי התופס (אופציונלי)</label><input type="text" id="h-by" placeholder="שם התופס"></div>
+        </div>
+        <div class="fg"><label>הערות (אופציונלי)</label><textarea id="h-notes" placeholder="הערות נוספות..."></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn bg btn-sm" onclick="closeM('m-hold')">ביטול</button>
+        <button class="btn bo btn-sm" id="hold-submit-btn" onclick="saveHold()">💾 שמור תפיסה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flight category / camp selector for flights page - reuse m-camp-select -->
+
+  <!-- Cat edit/add -->
+  <div class="modal-wrap" id="m-cat">
+    <div class="modal-box wide">
+      <div class="modal-head"><h3 id="mc-t">קטגוריה חדשה</h3><button class="modal-close" onclick="closeM('m-cat')">✕</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="ce-idx">
+        <div class="fg"><label>שם הקטגוריה *</label><input type="text" id="c-nm" placeholder="אומן ראש השנה"></div>
+        <div class="fg"><label>מזהה קטגוריה *</label><input type="text" id="c-id" placeholder="uman_rosh_hashana"></div>
+        <label class="tog"><input type="checkbox" class="tog-i" id="c-ac" checked><div class="tog-t"></div><span class="tog-l">פעיל</span></label>
+        <div class="fg"><label>תעריף שקל לדולר</label><input type="number" id="c-rate" value="3.65" step="0.01"></div>
+        <div class="fg">
+          <label>מה לפתוח כברירת מחדל?</label>
+          <select id="c-default-open">
+            <option value="הלוך חזור">הלוך חזור</option>
+            <option value="כיוון אחד">כיוון אחד</option>
+            <option value="דילים">דילים</option>
+          </select>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>מקסימום הזמנה</label><input type="number" id="c-maxord" value="10"></div>
+          <div class="fg"><label>מחיר ברירת מחדל מזוודה ($) (אופציונלי)</label><input type="number" id="c-bag" value="40"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>מחיר ברירת מחדל טרולי ($) (אופציונלי)</label><input type="number" id="c-trl" value="60"></div>
+          <div class="fg"><label>מחיר ברירת מחדל הלוך בלבד ($) (אופציונלי)</label><input type="number" id="c-out" value="0"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>מחיר ברירת מחדל חזור בלבד ($) (אופציונלי)</label><input type="number" id="c-ret" value="0"></div>
+        </div>
+        <div class="fg">
+          <label>כותרת ראשית לקטגוריה (אופציונלי)</label>
+          <input type="text" id="c-headline" placeholder="מבצע מטורף! כל הטיסות ב־50% הנחה">
+        </div>
+        <div class="fg">
+          <label>הערה על הקטגוריה (אופציונלי)</label>
+          <div class="rich-toolbar">
+            <button onclick="catNoteExec('bold')"><b>B</b></button>
+            <button onclick="catNoteExec('italic')"><i>I</i></button>
+            <button onclick="catNoteExec('underline')"><u>U</u></button>
+            <select onchange="catNoteExec('fontSize',this.value);this.value=''">
+              <option value="">גודל</option><option value="1">קטן</option><option value="3">רגיל</option><option value="5">גדול</option><option value="7">ענק</option>
+            </select>
+            <select onchange="catNoteExec('foreColor',this.value);this.value=''">
+              <option value="">צבע</option><option value="#000000">שחור</option><option value="#dc2626">אדום</option><option value="#2563eb">כחול</option><option value="#15803d">ירוק</option><option value="#ff681a">כתום</option>
+            </select>
+            <button onclick="insertCatNoteLink()">🔗 קישור</button>
+            <button onclick="catNoteExec('removeFormat')">✕ נקה</button>
+          </div>
+          <div class="rich-editor" id="c-note-editor" contenteditable="true" dir="rtl">ההרשמה כפופה לתקנון שלנו</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn bg btn-sm" onclick="closeM('m-cat')">ביטול</button>
+        <button class="btn bo btn-sm" id="cat-submit-btn" onclick="saveCat()">שמור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flight edit/add -->
+  <div class="modal-wrap" id="m-fl">
+    <div class="modal-box xlwide">
+      <div class="modal-head">
+        <h3 id="mf-t">טיסה חדשה</h3>
+        <button class="modal-close" onclick="closeM('m-fl')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="fe-row-num">
+        <div class="g2">
+          <div class="fg">
+            <label>כיוון *</label>
+            <select id="f-dir">
+              <option value="הלוך">✈️ הלוך</option>
+              <option value="חזור">↩️ חזור</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>טיסה סדירה / צ'ארטר</label>
+            <select id="f-charter">
+              <option value="סדיר">טיסה סדירה</option>
+              <option value="צ'ארטר">צ'ארטר</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg">
+          <label>שם מוצר *</label>
+          <span class="sub-label">כפי שהלקוח רואה בתשלום</span>
+          <input type="text" id="f-pname" placeholder="טיסה הלוך תל אביב - קישינב, יום שלישי 19/05/2026">
+        </div>
+        <div class="fg">
+          <label>כינוי טיסה *</label>
+          <span class="sub-label">סתם בשבילנו 🙂</span>
+          <input type="text" id="f-nickname" placeholder="הטיסה הכי טובה">
+        </div>
+        <div class="g3">
+          <div class="fg"><label>יום *</label><input type="text" id="f-dy" placeholder="יום שלישי"></div>
+          <div class="fg"><label>תאריך לועזי *</label><input type="text" id="f-dt" placeholder="19/05/2026"></div>
+          <div class="fg"><label>תאריך עברי *</label><input type="text" id="f-heb-dt" placeholder='א׳ סיון תשפ"ו'></div>
+        </div>
+        <div class="g3">
+          <div class="fg"><label>מספר טיסה *</label><input type="text" id="f-nm" placeholder="H7458"></div>
+          <div class="fg">
+            <label>חברת תעופה *</label>
+            <select id="f-op">
+              <option value="" disabled selected style="color:#94a3b8;">בחר חברת תעופה...</option>
+            </select>
+          </div>
+          <div class="fg"><label>משך טיסה *</label><input type="text" id="f-du" placeholder="2:40 שע'"></div>
+        </div>
+        <div class="g4">
+          <div class="fg"><label>מוצא *</label><input type="text" id="f-fr" placeholder="תל אביב"></div>
+          <div class="fg"><label>יאט"א מוצא *</label><input type="text" id="f-iata-fr" placeholder="TLV"></div>
+          <div class="fg"><label>יעד *</label><input type="text" id="f-to" placeholder="קישינב"></div>
+          <div class="fg"><label>יאט"א יעד *</label><input type="text" id="f-iata-to" placeholder="KIV"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>שעת המראה *</label><input type="text" id="f-dp" placeholder="23:40"></div>
+          <div class="fg"><label>שעת נחיתה *</label><input type="text" id="f-ar" placeholder="02:20"></div>
+        </div>
+        <div class="sec-sub" style="margin-top:6px;">מלאי</div>
+        <div class="g4">
+          <div class="fg"><label>ללא כבודה *</label><input type="number" id="f-inv-none" value="0"></div>
+          <div class="fg"><label>כולל טרולי *</label><input type="number" id="f-inv-trl" value="0"></div>
+          <div class="fg"><label>כולל מזוודה *</label><input type="number" id="f-inv-bag" value="0"></div>
+          <div class="fg"><label>טרולי + מזוודה *</label><input type="number" id="f-inv-both" value="0"></div>
+        </div>
+        <div class="fg"><label>מלאי נסיעות פנים *</label><input type="number" id="f-inv-travel" value="0"></div>
+        <div class="sec-sub" style="margin-top:6px;">מחירים</div>
+        <div class="g2">
+          <div class="fg"><label>מחיר בסיס ($) *</label><input type="number" id="f-pr" value="310"></div>
+          <div class="fg"><label>מחיר מבצע ($) (אופציונלי)</label><input type="number" id="f-pr-sale" value="0"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>מחיר מזוודה ($) *</label><input type="number" id="f-bag-pr" value="40"></div>
+          <div class="fg"><label>מחיר טרולי ($) *</label><input type="number" id="f-trl-pr" value="60"></div>
+        </div>
+        <div class="fg">
+          <label>מה להציג כשנגמר המלאי?</label>
+          <select id="f-oos">
+            <option value="אזל מהמלאי">אזל מהמלאי (ברירת מחדל)</option>
+            <option value="בקש הצעת מחיר">בקש הצעת מחיר</option>
+          </select>
+        </div>
+        <div class="sec-sub" style="margin-top:6px;">נסיעות פנים</div>
+        <label class="tog"><input type="checkbox" class="tog-i" id="f-travel-allowed-chk" onchange="document.getElementById('f-travel-wrap').style.display=this.checked?'block':'none'"><div class="tog-t"></div><span class="tog-l">האם ניתן להוסיף נסיעות פנים</span></label>
+        <div id="f-travel-wrap" style="display:none;">
+          <div class="fg" style="margin-top:8px;"><label>חברת נסיעות *</label><input type="text" id="f-trvco" placeholder="שם החברה"></div>
+          <div class="fg"><label>מחיר נסיעות פנים ($) *</label><input type="number" id="f-trv-pr" value="0"></div>
+          <div class="fg">
+            <label>הערה על נסיעות פנים *</label>
+            <div class="rich-toolbar">
+              <button onclick="fTrvExec('bold')"><b>B</b></button>
+              <button onclick="fTrvExec('italic')"><i>I</i></button>
+              <button onclick="fTrvExec('underline')"><u>U</u></button>
+              <select onchange="fTrvExec('fontSize',this.value);this.value=''">
+                <option value="">גודל</option><option value="1">קטן</option><option value="3">רגיל</option><option value="5">גדול</option>
+              </select>
+              <select onchange="fTrvExec('foreColor',this.value);this.value=''">
+                <option value="">צבע</option><option value="#000000">שחור</option><option value="#dc2626">אדום</option><option value="#2563eb">כחול</option><option value="#15803d">ירוק</option><option value="#ff681a">כתום</option>
+              </select>
+              <button onclick="fTrvExec('justifyRight')">⬌ ימין</button>
+              <button onclick="fTrvExec('justifyCenter')">⬌ מרכז</button>
+              <button onclick="insertFlTrvLink()">🔗 קישור</button>
+              <button onclick="fTrvExec('removeFormat')">✕ נקה</button>
+            </div>
+            <div class="rich-editor" id="f-trv-note" contenteditable="true" dir="rtl">אני מאשר כי ידוע לי שהאחריות הבלעדית על ביצוע הנסיעה חלה על חברת ההסעות המבצעת. <strong>החברה אינה אחראית לעיכובים בדרך</strong>, ולא תישא בכל אחריות לנזק ישיר או עקיף שייגרם כתוצאה מעיכוב, לרבות מקרים של החמצת טיסה.</div>
+          </div>
+        </div>
+        <label class="tog" style="margin-top:4px;"><input type="checkbox" class="tog-i" id="f-oneway-chk" onchange="document.getElementById('f-oneway-fee-wrap').style.display=this.checked?'block':'none'"><div class="tog-t"></div><span class="tog-l">ניתן לקנות כיוון אחד בלבד</span></label>
+        <div id="f-oneway-fee-wrap" style="display:none;">
+          <div class="fg" style="margin-top:8px;"><label>"קנס" על כיוון אחד ($) *</label><input type="number" id="f-oneway-fee" value="0"></div>
+        </div>
+        <label class="tog" style="margin-top:4px;"><input type="checkbox" class="tog-i" id="f-ac" checked><div class="tog-t"></div><span class="tog-l">טיסה פעילה</span></label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn bd btn-sm" id="mf-del-btn" onclick="delFlFromModal()" style="margin-left:auto;display:none;">🗑 מחק טיסה</button>
+        <button class="btn bg btn-sm" onclick="closeM('m-fl')">ביטול</button>
+        <button class="btn bo btn-sm" id="fl-submit-btn" onclick="saveFl()">שמור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deal edit/add -->
+  <div class="modal-wrap" id="m-dl">
+    <div class="modal-box xlwide">
+      <div class="modal-head"><h3 id="md-t">דיל חדש</h3><button class="modal-close" onclick="closeM('m-dl')">✕</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="de-row-num">
+        <div class="g2">
+          <div class="fg">
+            <label>מספר הדיל *</label>
+            <input type="number" id="d-num" placeholder="234" oninput="checkDealNum()">
+            <div id="d-num-err" style="display:none;font-size:11px;color:#dc2626;margin-top:3px;font-weight:700;">⚠️ קיים כבר דיל עם מספר זה</div>
+          </div>
+          <div class="fg"><label>שם הדיל *</label><input type="text" id="d-ti" placeholder="חבילת נופש אומן"></div>
+        </div>
+        <div class="fg">
+          <label>מזהה קטגוריה *</label>
+          <select id="d-cat-id">
+            <option value="" disabled selected style="color:#94a3b8;">בחר קטגוריה...</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>פרטי הדיל (אופציונלי)</label>
+          <div class="rich-toolbar">
+            <button onclick="dlExec('bold')"><b>B</b></button>
+            <button onclick="dlExec('italic')"><i>I</i></button>
+            <button onclick="dlExec('underline')"><u>U</u></button>
+            <select onchange="dlExec('fontSize',this.value);this.value=''">
+              <option value="">גודל</option><option value="1">קטן</option><option value="3">רגיל</option><option value="5">גדול</option><option value="7">ענק</option>
+            </select>
+            <select onchange="dlExec('foreColor',this.value);this.value=''">
+              <option value="">צבע</option><option value="#000000">שחור</option><option value="#dc2626">אדום</option><option value="#2563eb">כחול</option><option value="#15803d">ירוק</option><option value="#ff681a">כתום</option>
+            </select>
+            <button onclick="dlExec('justifyRight')">⬌ ימין</button>
+            <button onclick="dlExec('justifyCenter')">⬌ מרכז</button>
+            <button onclick="insertDlLink()">🔗 קישור</button>
+            <button onclick="dlExec('removeFormat')">✕ נקה</button>
+          </div>
+          <div class="rich-editor" id="d-ds-editor" contenteditable="true" dir="rtl"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>מחיר ($) *</label><input type="number" id="d-pr" value="0"></div>
+          <div class="fg"><label>מחיר מבצע ($) (אופציונלי)</label><input type="number" id="d-pr-sale" value="0"></div>
+        </div>
+
+        <!-- הלוך -->
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div class="sec-sub" style="margin-bottom:0;">✈️ טיסת הלוך</div>
+            <button class="btn bg btn-xs" onclick="openDlFlPicker('out')">בחר טיסה מהרשימה</button>
+          </div>
+          <input type="hidden" id="do-selected-id">
+          <div id="do-selected-display" style="display:none;padding:6px 10px;background:#fff7f2;border:1px solid #ff681a;border-radius:6px;font-size:12px;font-weight:700;color:#ff681a;margin-bottom:8px;"></div>
+          <div id="do-inv-wrap" style="display:none;margin-top:8px;">
+            <div class="fg">
+              <label>לאיזה מלאי לקשר *</label>
+              <div class="multi-select-wrap" id="do-inv-ms">
+                <label class="multi-select-opt"><input type="checkbox" value="ללא כבודה"> ללא כבודה</label>
+                <label class="multi-select-opt"><input type="checkbox" value="כולל טרולי"> כולל טרולי</label>
+                <label class="multi-select-opt"><input type="checkbox" value="כולל מזוודה" checked> כולל מזוודה</label>
+                <label class="multi-select-opt"><input type="checkbox" value="כולל טרולי ומזוודה"> כולל טרולי ומזוודה</label>
+              </div>
+            </div>
+            <label class="tog" style="margin-top:8px;"><input type="checkbox" class="tog-i" id="do-travel"><div class="tog-t"></div><span class="tog-l">לחשב מלאי נסיעות פנים?</span></label>
+          </div>
+        </div>
+
+        <!-- חזור -->
+        <div style="background:#fdf4ff;border:1px solid #e9d5ff;border-radius:8px;padding:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div class="sec-sub" style="margin-bottom:0;">↩️ טיסת חזור</div>
+            <button class="btn bg btn-xs" onclick="openDlFlPicker('ret')">בחר טיסה מהרשימה</button>
+          </div>
+          <input type="hidden" id="dr-selected-id">
+          <div id="dr-selected-display" style="display:none;padding:6px 10px;background:#fdf4ff;border:1px solid #a855f7;border-radius:6px;font-size:12px;font-weight:700;color:#7c3aed;margin-bottom:8px;"></div>
+          <div id="dr-inv-wrap" style="display:none;margin-top:8px;">
+            <div class="fg">
+              <label>לאיזה מלאי לקשר *</label>
+              <div class="multi-select-wrap" id="dr-inv-ms">
+                <label class="multi-select-opt"><input type="checkbox" value="ללא כבודה"> ללא כבודה</label>
+                <label class="multi-select-opt"><input type="checkbox" value="כולל טרולי"> כולל טרולי</label>
+                <label class="multi-select-opt"><input type="checkbox" value="כולל מזוודה" checked> כולל מזוודה</label>
+                <label class="multi-select-opt"><input type="checkbox" value="כולל טרולי ומזוודה"> כולל טרולי ומזוודה</label>
+              </div>
+            </div>
+            <label class="tog" style="margin-top:8px;"><input type="checkbox" class="tog-i" id="dr-travel"><div class="tog-t"></div><span class="tog-l">לחשב מלאי נסיעות פנים?</span></label>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <label class="tog"><input type="checkbox" class="tog-i" id="d-ac" checked><div class="tog-t"></div><span class="tog-l">דיל פעיל</span></label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn bd btn-sm" id="md-del-btn" style="margin-left:auto;display:none;" onclick="delDlFromModal()">🗑 מחק דיל</button>
+        <button class="btn bg btn-sm" onclick="closeM('m-dl')">ביטול</button>
+        <button class="btn bo btn-sm" id="dl-submit-btn" onclick="saveDl()">שמור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deal flight picker -->
+  <div class="modal-wrap" id="m-dl-fl-picker">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="m-dl-fl-picker-title">בחר טיסה</h3><button class="modal-close" onclick="closeM('m-dl-fl-picker')">✕</button></div>
+      <div class="modal-body" id="dl-fl-picker-body"></div>
+    </div>
+  </div>
+
+  <!-- Airline modal -->
+  <div class="modal-wrap" id="m-airline">
+    <div class="modal-box wide">
+      <div class="modal-head"><h3 id="m-airline-title">הוסף חברת תעופה חדשה</h3><button class="modal-close" onclick="closeM('m-airline')">✕</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="airline-row-num">
+        <div class="g2">
+          <div class="fg"><label>חברת תעופה באנגלית *</label><input type="text" id="airline-en" placeholder="HiSky"></div>
+          <div class="fg"><label>חברת תעופה בעברית *</label><input type="text" id="airline-he" placeholder="הייסקיי"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>גודל מזוודה (אופציונלי)</label><input type="text" id="airline-bag-sz" placeholder='28"'></div>
+          <div class="fg"><label>משקל מזוודה *</label><input type="text" id="airline-bag-kg" placeholder="23 ק&quot;ג"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>גודל טרולי *</label><input type="text" id="airline-trl-sz" placeholder='20"'></div>
+          <div class="fg"><label>משקל טרולי *</label><input type="text" id="airline-trl-kg" placeholder="10 ק&quot;ג"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>גודל תיק גב *</label><input type="text" id="airline-bp-sz" placeholder="40x30x20 ס&quot;מ"></div>
+          <div class="fg"><label>משקל תיק גב (אופציונלי)</label><input type="text" id="airline-bp-kg" placeholder="7 ק&quot;ג"></div>
+        </div>
+        <div class="fg"><label>מאיזה גיל אפשר לטוס ללא ליווי (אופציונלי)</label><input type="text" id="airline-age" placeholder="12"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn bg btn-sm" onclick="closeM('m-airline')">ביטול</button>
+        <button class="btn bo btn-sm" id="airline-submit-btn" onclick="saveAirline()">שמור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-wrap" id="toasts"></div>
+
+  <!-- Countdown -->
+  <div class="countdown-overlay" id="countdown-overlay"></div>
+  <div class="countdown-bubble" id="countdown-bubble">
+    <div style="font-size:32px;margin-bottom:8px;">✅</div>
+    <div style="font-size:16px;font-weight:800;color:#252941;margin-bottom:8px;">המערכת נטענת בעוד <span id="countdown-num">5</span> שניות</div>
+    <div style="font-size:12px;color:#64748b;">אנא המתן...</div>
+  </div>
+
+</div><!-- /#bka -->
+
+<script>
+(function(){
+'use strict';
+
+// ─────────────────────────────
+// FIREBASE URLS
+// ─────────────────────────────
+const FB = {
+  A0: 'https://nachman-f0d8e-default-rtdb.firebaseio.com/nachman.json?auth=kylIh5XC7GEqW2bRmpQUPbxoUnhpgraV3KLk0a5G',
+  A1: 'https://a1a1-afbf2-default-rtdb.firebaseio.com/.json',
+  A2: 'https://a2a2-4dec9-default-rtdb.firebaseio.com/.json',
+  A3: 'https://a3a3-2b272-default-rtdb.firebaseio.com/.json',
+  A4: 'https://a4a4-40e59-default-rtdb.firebaseio.com/.json',
+  A5: 'https://a5a5-baeba-default-rtdb.firebaseio.com/.json'
+};
+
+const WH = {
+  A0_settings:    'https://hook.eu2.make.com/sn18mfpe9ej68ju1xio64dxmj7dwmh1f',
+  A1_hold_cancel: 'https://hook.eu2.make.com/uobau3bgx5949a59v3oj9omykr6cnbgn',
+  A1_hold_save:   'https://hook.eu2.make.com/sawrctkvkury1dba9214ywfnprdu1bxv',
+  A2_fl_update:   'https://hook.eu2.make.com/x7hfxp7tuy8os1h92svy9rjri52as1gq',
+  A2_fl_add:      'https://hook.eu2.make.com/07qofs0yu2vlcwlqcf7aruspp1aoq317',
+  A2_fl_del:      'https://hook.eu2.make.com/xcqkh93o11l84cczzvewclymrj94vpki',
+  A2_fl_toggle:   'https://hook.eu2.make.com/mrdfnx2h3dyhgt7smz2vpu1sc2v5efpn',
+  A3_dl_update:   'https://hook.eu2.make.com/fhl4oiunxi72ljzda4mlqiu7r9gvjspr',
+  A3_dl_add:      'https://hook.eu2.make.com/wach3rkn4jq67esdoyp6ihfw5rrn9clw',
+  A3_dl_del:      'https://hook.eu2.make.com/bn819sgi5b53lgcwp7azu6g4igheou4f',
+  A3_dl_toggle:   'https://hook.eu2.make.com/92ya9hp16l23j9ruknmssh1veilfa5ot',
+  A3_dl_order:    'https://hook.eu2.make.com/c6vk8wyb8yit6ofdveqnnim7fv47yy88',
+  A4_cat_update:  'https://hook.eu2.make.com/yjmp4ru8lrezuprsb4unuto43qaf53d0',
+  A4_cat_add:     'https://hook.eu2.make.com/6aon1ji6agqey1tuljf4cvs1hesjycf9',
+  A4_cat_del:     'https://hook.eu2.make.com/4417jbfxf3hieoy1uels7qcriv9i71hf',
+  A4_cat_toggle:  'https://hook.eu2.make.com/30wo78m1ojetmdysk422ae77a0nxy8ku',
+  A4_cat_order:   'https://hook.eu2.make.com/c6vk8wyb8yit6ofdveqnnim7fv47yy88',
+  A5_airline_add: 'https://hook.eu2.make.com/sn18mfpe9ej68ju1xio64dxmj7dwmh1f',
+  A5_airline_upd: 'https://hook.eu2.make.com/rbkqe9a78d5qole7p1kjsr4ifb602q47',
+  A5_airline_del: 'https://hook.eu2.make.com/apo5mb5a1xlg1totby9uku3b7gfoimc6',
+  A0_maintenance: 'https://hook.eu2.make.com/d2l5ebd96k17x9jfbt6ofxljj6punguf'
+};
+
+// ─────────────────────────────
+// STATE
+// ─────────────────────────────
+const S = {
+  A0: null, A1: null, A2: null, A3: null, A4: null, A5: null,
+  activeCatId: null,  // active campaign category id
+  activeCatName: '',
+  currentPage: 'dash'
+};
+
+let dlFlPickerDir = 'out';
+
+// ─────────────────────────────
+// UTILS
+// ─────────────────────────────
+function nowStr() {
+  const d = new Date();
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} - ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function nowForHold() {
+  const d = new Date();
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} בשעה ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+
+document.addEventListener('wheel', function(e) {
+  if(document.activeElement && document.activeElement.type === 'number') e.preventDefault();
+}, { passive: false });
+
+// ─────────────────────────────
+// FIREBASE FETCH WITH RETRY
+// ─────────────────────────────
+async function fetchFB(url, retries=3, delay=1500) {
+  for(let i=0; i<=retries; i++) {
+    try {
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const data = await res.json();
+      return data;
+    } catch(e) {
+      if(i < retries) await new Promise(r=>setTimeout(r, delay));
+    }
+  }
+  return null;
+}
+
+async function fetchAll() {
+  const results = await Promise.allSettled([
+    fetchFB(FB.A0), fetchFB(FB.A1), fetchFB(FB.A2),
+    fetchFB(FB.A3), fetchFB(FB.A4), fetchFB(FB.A5)
+  ]);
+  S.A0 = results[0].status==='fulfilled' ? results[0].value : null;
+  S.A1 = results[1].status==='fulfilled' ? results[1].value : null;
+  S.A2 = results[2].status==='fulfilled' ? results[2].value : null;
+  S.A3 = results[3].status==='fulfilled' ? results[3].value : null;
+  S.A4 = results[4].status==='fulfilled' ? results[4].value : null;
+  S.A5 = results[5].status==='fulfilled' ? results[5].value : null;
+}
+
+// ─────────────────────────────
+// DATA ACCESSORS (safe)
+// ─────────────────────────────
+function getCats() {
+  if(!S.A4 || typeof S.A4 !== 'object') return [];
+  // A4 is array of objects each containing array of categories
+  const out = [];
+  const arr = Array.isArray(S.A4) ? S.A4 : Object.values(S.A4);
+  for(const item of arr) {
+    if(!item) continue;
+    const inner = Array.isArray(item) ? item : (Array.isArray(item['קטגוריות']) ? item['קטגוריות'] : [item]);
+    for(const c of inner) {
+      if(c && c['מזהה_קטגורייה']) out.push(c);
+    }
+  }
+  return out;
+}
+
+function getFlights() {
+  if(!S.A2 || typeof S.A2 !== 'object') return [];
+  const out = [];
+  const arr = Array.isArray(S.A2) ? S.A2 : Object.values(S.A2);
+  for(const item of arr) {
+    if(!item) continue;
+    const inner = Array.isArray(item) ? item : (Array.isArray(item['טיסות']) ? item['טיסות'] : [item]);
+    for(const f of inner) {
+      if(f && f['מספר_שורה'] !== undefined) out.push(f);
+    }
+  }
+  return out;
+}
+
+function getDeals() {
+  if(!S.A3 || typeof S.A3 !== 'object') return [];
+  const out = [];
+  const arr = Array.isArray(S.A3) ? S.A3 : Object.values(S.A3);
+  for(const item of arr) {
+    if(!item) continue;
+    const inner = Array.isArray(item) ? item : (Array.isArray(item['דילים']) ? item['דילים'] : [item]);
+    for(const d of inner) {
+      if(d && d['מספר_דיל'] !== undefined) out.push(d);
+    }
+  }
+  return out;
+}
+
+function getHolds() {
+  if(!S.A1) return [];
+  const arr = Array.isArray(S.A1) ? S.A1 : Object.values(S.A1);
+  return arr.filter(Boolean).map(item => item['תפיסת_מלאי'] || item).filter(Boolean);
+}
+
+function getAirlines() {
+  if(!S.A5 || !Array.isArray(S.A5)) return [];
+  const out = [];
+  for(const item of S.A5) {
+    if(!item) continue;
+    const hg = item['הגדרות_כלליות'];
+    if(Array.isArray(hg)) {
+      for(const a of hg) { if(a) out.push(a); }
+    } else if(hg && typeof hg === 'object') {
+      out.push(hg);
+    }
+  }
+  return out;
+}
+
+function getA0() {
+  return S.A0 || {};
+}
+
+function getCatOrder() {
+  const a0 = getA0();
+  return Array.isArray(a0['סדר_קטגוריות']) ? a0['סדר_קטגוריות'] : [];
+}
+
+function getDealOrder(catId) {
+  // A0 סדר_דילים is a flat array of deal numbers (not per-category object)
+  const a0 = getA0();
+  const sd = a0['סדר_דילים'];
+  if(Array.isArray(sd)) return sd;
+  if(sd && typeof sd === 'object') {
+    const arr = sd[catId];
+    return Array.isArray(arr) ? arr : [];
+  }
+  return [];
+}
+
+function getFlightsByCat(catId) {
+  return getFlights().filter(f => f['מזהה_קטגורייה'] == catId);
+}
+
+function getDealsByCat(catId) {
+  return getDeals().filter(d => d['מזהה_קטגורייה'] == catId);
+}
+
+function findFlightByRowNum(rowNum) {
+  return getFlights().find(f => String(f['מזהה_טיסה']) === String(rowNum) || String(f['מספר_שורה']) === String(rowNum));
+}
+
+function findCatById(id) {
+  return getCats().find(c => c['מזהה_קטגורייה'] == id);
+}
+
+// ─────────────────────────────
+// SESSION STATE
+// ─────────────────────────────
+function saveSession() {
+  try {
+    sessionStorage.setItem('bka_page', S.currentPage);
+    sessionStorage.setItem('bka_cat', S.activeCatId || '');
+  } catch(e) {}
+}
+
+function loadSession() {
+  try {
+    const page = sessionStorage.getItem('bka_page');
+    const cat  = sessionStorage.getItem('bka_cat');
+    if(page) S.currentPage = page;
+    if(cat)  S.activeCatId = cat;
+  } catch(e) {}
+}
+
+// ─────────────────────────────
+// ACTIVE CAMPAIGN INIT
+// ─────────────────────────────
+function initActiveCat() {
+  if(S.activeCatId) {
+    // validate still exists
+    const c = findCatById(S.activeCatId);
+    if(c) { S.activeCatName = c['שם_קטגורייה'] || ''; return; }
+  }
+  // pick first from order, skip 0
+  const order = getCatOrder();
+  for(const id of order) {
+    if(id === 0 || id === '0') continue;
+    const c = findCatById(id);
+    if(c) { S.activeCatId = String(c['מזהה_קטגורייה']); S.activeCatName = c['שם_קטגורייה'] || ''; return; }
+  }
+  // fallback: first cat
+  const cats = getCats();
+  if(cats.length) {
+    S.activeCatId = String(cats[0]['מזהה_קטגורייה']);
+    S.activeCatName = cats[0]['שם_קטגורייה'] || '';
+  }
+}
+
+window.setActiveCat = function(id) {
+  const c = findCatById(id);
+  if(!c) return;
+  S.activeCatId = String(c['מזהה_קטגורייה']);
+  S.activeCatName = c['שם_קטגורייה'] || '';
+  saveSession();
+  updateCampBadges();
+  closeM('m-camp-select');
+  updateDashStats();
+  renderHoldsPanel();
+  populateHoldFlightSelects();
+  rFlights();
+  rDeals();
+  populateDealCatSelect();
+  bTst('קמפיין שונה ל: ' + S.activeCatName);
+};
+
+function updateCampBadges() {
+  document.getElementById('camp-name-display').textContent = S.activeCatName || '—';
+  document.querySelectorAll('.camp-name-ref').forEach(el => el.textContent = S.activeCatName || '—');
+}
+
+// ─────────────────────────────
+// CAMP SELECT MODAL
+// ─────────────────────────────
+function populateCampSelect() {
+  const body = document.getElementById('camp-select-body');
+  const order = getCatOrder();
+  const cats = getCats();
+  
+  // Sort cats by order
+  let sorted = [];
+  for(const id of order) {
+    if(id === 0 || id === '0') continue;
+    const c = findCatById(id);
+    if(c) sorted.push(c);
+  }
+  // Add any cats not in order
+  for(const c of cats) {
+    if(!sorted.find(x => x['מזהה_קטגורייה'] == c['מזהה_קטגורייה'])) sorted.push(c);
+  }
+
+  if(!sorted.length) {
+    body.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-size:13px;">אין קטגוריות</div>';
+    return;
+  }
+  body.innerHTML = sorted.map(c => `
+    <button class="btn bg" style="justify-content:flex-start;width:100%;margin-bottom:6px;${S.activeCatId == c['מזהה_קטגורייה']?'border-color:#ff681a!important;color:#ff681a;':''}"
+      onclick="setActiveCat('${c['מזהה_קטגורייה']}')">
+      ${S.activeCatId == c['מזהה_קטגורייה'] ? '✅ ' : ''}${c['שם_קטגורייה']}
+    </button>`).join('');
+}
+
+// ─────────────────────────────
+// INIT
+// ─────────────────────────────
+async function init() {
+  loadSession();
+  await fetchAll();
+  initActiveCat();
+  updateCampBadges();
+  populateDealCatSelect();
+  populateAirlineSelect();
+  updateDashStats();
+  renderAnalytics();
+  renderAirlines();
+  rCats();
+  rFlights();
+  rDeals();
+  populateHoldFlightSelects();
+  renderHoldsPanel();
+  document.getElementById('bka-loading').style.display = 'none';
+  // Navigate to saved page
+  const navEl = document.getElementById('nav-'+S.currentPage);
+  if(navEl) bNav(S.currentPage, navEl, true);
+}
+
+// ─────────────────────────────
+// NAV
+// ─────────────────────────────
+window.bNav = function(page, el, skipSave) {
+  S.currentPage = page;
+  if(!skipSave) saveSession();
+  document.querySelectorAll('#bka .page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('#bka .sb-btn').forEach(b=>b.classList.remove('on'));
+  const pg = document.getElementById('pg-'+page);
+  if(pg) pg.classList.add('on');
+  if(el) el.classList.add('on');
+  else { const n = document.getElementById('nav-'+page); if(n) n.classList.add('on'); }
+  if(page==='cats') rCats();
+  if(page==='flights') rFlights();
+  if(page==='deals') rDeals();
+  if(page==='dash') { updateDashStats(); renderAnalytics(); renderAirlines(); }
+};
+
+// ─────────────────────────────
+// DASHBOARD STATS
+// ─────────────────────────────
+function updateDashStats() {
+  const flights = getFlightsByCat(S.activeCatId);
+  const holds = getHolds();
+
+  const sumInv = (arr) => arr.reduce((s,f) =>
+    s + (parseInt(f['מלאי_ללא_כבודה'])||0) +
+        (parseInt(f['מלאי_כולל_טרולי'])||0) +
+        (parseInt(f['מלאי_כולל_מזוודה'])||0) +
+        (parseInt(f['מלאי_כולל_מזוודה_וטרולי'])||0), 0);
+
+  const outFlights = flights.filter(f=>f['כיוון']==='הלוך');
+  const retFlights = flights.filter(f=>f['כיוון']==='חזור');
+
+  document.getElementById('ds-total').textContent = sumInv(flights);
+  document.getElementById('ds-out-inv').textContent = sumInv(outFlights);
+  document.getElementById('ds-ret-inv').textContent = sumInv(retFlights);
+
+  // Holds - filter by cat
+  const catHolds = holds.filter(h => {
+    const outFl = findFlightByRowNum(h['מזהה_טיסת_הלוך']);
+    const retFl = findFlightByRowNum(h['מזהה_טיסת_חזור']);
+    return (outFl && String(outFl['מזהה_קטגורייה']) === String(S.activeCatId)) ||
+           (retFl && String(retFl['מזהה_קטגורייה']) === String(S.activeCatId));
+  });
+
+  let outHold=0, retHold=0, outTravel=0, retTravel=0;
+  for(const h of catHolds) {
+    outHold += (parseInt(h['כמות_ללא_כבודה_הלוך'])||0) + (parseInt(h['כמות_כולל_טרולי_הלוך'])||0) +
+               (parseInt(h['כמות_כולל_מזוודה_הלוך'])||0) + (parseInt(h['כמות_כולל_טרולי_ומזוודה_הלוך'])||0);
+    retHold += (parseInt(h['כמות_ללא_כבודה_חזור'])||0) + (parseInt(h['כמות_כולל_טרולי_חזור'])||0) +
+               (parseInt(h['כמות_כולל_מזוודה_חזור'])||0) + (parseInt(h['כמות_כולל_טרולי_ומזוודה_חזור'])||0);
+    outTravel += parseInt(h['נסיעות_פנים_הלוך'])||0;
+    retTravel += parseInt(h['נסיעות_פנים_חזור'])||0;
+  }
+  document.getElementById('ds-out-hold').textContent = outHold;
+  document.getElementById('ds-ret-hold').textContent = retHold;
+  document.getElementById('ds-out-travel-hold').textContent = outTravel;
+  document.getElementById('ds-ret-travel-hold').textContent = retTravel;
+  document.getElementById('ds-total-hold').textContent = outHold + retHold;
+}
+
+// ─────────────────────────────
+// ANALYTICS
+// ─────────────────────────────
+const analyticsData = {
+  today:  {steps:[{label:'כניסות לטופס הראשי',n:312,phone:198,pc:114},{label:'המשיכו לבחירת טיסה',n:187,phone:121,pc:66},{label:'המשיכו להוספת מוצרים ופרטי נוסעים',n:104,phone:68,pc:36},{label:'המשיכו לפרטי קשר ותשלום',n:61,phone:41,pc:20},{label:'טפסים שנשלחו',n:38,phone:26,pc:12}]},
+  week:   {steps:[{label:'כניסות לטופס הראשי',n:1840,phone:1201,pc:639},{label:'המשיכו לבחירת טיסה',n:1124,phone:742,pc:382},{label:'המשיכו להוספת מוצרים ופרטי נוסעים',n:631,phone:418,pc:213},{label:'המשיכו לפרטי קשר ותשלום',n:378,phone:251,pc:127},{label:'טפסים שנשלחו',n:219,phone:148,pc:71}]},
+  month:  {steps:[{label:'כניסות לטופס הראשי',n:7420,phone:4880,pc:2540},{label:'המשיכו לבחירת טיסה',n:4611,phone:3012,pc:1599},{label:'המשיכו להוספת מוצרים ופרטי נוסעים',n:2588,phone:1701,pc:887},{label:'המשיכו לפרטי קשר ותשלום',n:1543,phone:1011,pc:532},{label:'טפסים שנשלחו',n:892,phone:601,pc:291}]}
+};
+let currentFilter = 'today';
+
+window.setAnalyticsFilter = function(f) {
+  currentFilter = f;
+  ['today','week','month'].forEach(k=>{
+    const btn = document.getElementById('af-'+k);
+    if(btn) { const on=k===f; btn.style.background=on?'#fff7f2':'white'; btn.style.borderColor=on?'#ff681a':'#e8ecf3'; btn.style.color=on?'#ff681a':'#252941'; }
+  });
+  renderAnalytics();
+};
+
+window.refreshAnalytics = function() {
+  const now = new Date();
+  document.getElementById('analytics-last-updated').textContent = `הנתונים מעודכנים לתאריך: ${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  bTst('נתונים רועננו ✓');
+};
+
+function renderAnalytics() {
+  const data = analyticsData[currentFilter] || analyticsData.today;
+  const steps = data.steps;
+  const base = steps[0].n;
+  document.getElementById('analytics-funnel').innerHTML = steps.map((s,i)=>{
+    const pct = i===0 ? 100 : Math.round(s.n/base*100);
+    return `<div class="funnel-step">
+      <div style="min-width:180px;">
+        <div class="funnel-label">${s.label}</div>
+        <div class="funnel-device">📱 ${s.phone} &nbsp;💻 ${s.pc}</div>
+      </div>
+      <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:${pct}%"></div></div>
+      <div class="funnel-num">${s.n.toLocaleString()}</div>
+      ${i>0?`<div style="font-size:10px;font-weight:700;color:#ff681a;min-width:50px;text-align:center;">${Math.round(s.n/steps[i-1].n*100)}%</div>`:'<div style="min-width:50px;"></div>'}
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────
+// AIRLINES
+// ─────────────────────────────
+function renderAirlines() {
+  const airlines = getAirlines();
+  const el = document.getElementById('airlines-list');
+  if(!airlines.length) {
+    el.innerHTML = '<div style="text-align:center;padding:20px;color:#94a3b8;font-size:13px;">אין חברות תעופה עדיין</div>';
+    return;
+  }
+  el.innerHTML = airlines.map((a,i) => `
+    <div class="airline-card">
+      <div>
+        <div class="airline-name-he">${a['חברת_תעופה_בעברית']||'—'}</div>
+        <div class="airline-name-en">${a['חברת_תעופה_באנגלית']||'—'}</div>
+        <div style="font-size:10px;color:#94a3b8;margin-top:4px;">
+          ✈️ מזוודה: ${a['משקל_מזוודה']||'—'} ${a['גודל_מזוודה']?'| '+a['גודל_מזוודה']:''} &nbsp;
+          🎒 טרולי: ${a['משקל_טרולי']||'—'} ${a['גודל_טרולי']?'| '+a['גודל_טרולי']:''} &nbsp;
+          👜 תיק גב: ${a['גודל_תיק גב']||a['גודל_תיק_גב']||'-'} | ${a['משקל_תיק_גב']||'-'}
+          ${a['מאיזה_גיל_אפשר_לטוס_ללא_ליווי']?`&nbsp; 🧒 טיסה ללא ליווי: מגיל ${a['מאיזה_גיל_אפשר_לטוס_ללא_ליווי']}`:''}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn bg btn-xs" onclick="editAirline(${i})">✏️ ערוך</button>
+        <button class="btn bd btn-xs" onclick="delAirline(${i})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function populateAirlineSelect() {
+  const sel = document.getElementById('f-op');
+  // keep placeholder
+  while(sel.options.length > 1) sel.remove(1);
+  const airlines = getAirlines();
+  airlines.forEach(a => {
+    const opt = new Option(a['חברת_תעופה_בעברית'] || a['חברת_תעופה_באנגלית'], a['חברת_תעופה_בעברית'] || a['חברת_תעופה_באנגלית']);
+    sel.add(opt);
+  });
+}
+
+window.openAirlineModal = function() {
+  document.getElementById('m-airline-title').textContent = 'הוסף חברת תעופה חדשה';
+  document.getElementById('airline-row-num').value = '';
+  ['airline-en','airline-he','airline-bag-sz','airline-bag-kg','airline-trl-sz','airline-trl-kg','airline-bp-sz','airline-bp-kg','airline-age'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('airline-submit-btn').textContent = 'שמור';
+  openM('m-airline');
+};
+
+window.editAirline = function(i) {
+  const a = getAirlines()[i];
+  if(!a) return;
+  document.getElementById('m-airline-title').textContent = 'ערוך חברת תעופה';
+  document.getElementById('airline-row-num').value = a['מספר_שורה'] || '';
+  document.getElementById('airline-en').value = a['חברת_תעופה_באנגלית'] || '';
+  document.getElementById('airline-he').value = a['חברת_תעופה_בעברית'] || '';
+  document.getElementById('airline-bag-sz').value = a['גודל_מזוודה'] || '';
+  document.getElementById('airline-bag-kg').value = a['משקל_מזוודה'] || '';
+  document.getElementById('airline-trl-sz').value = a['גודל_טרולי'] || '';
+  document.getElementById('airline-trl-kg').value = a['משקל_טרולי'] || '';
+  document.getElementById('airline-bp-sz').value = a['גודל_תיק גב'] || a['גודל_תיק_גב'] || '';
+  document.getElementById('airline-bp-kg').value = a['משקל_תיק_גב'] || '';
+  document.getElementById('airline-age').value = a['מאיזה_גיל_אפשר_לטוס_ללא_ליווי'] || '';
+  document.getElementById('airline-submit-btn').textContent = 'עדכן';
+  openM('m-airline');
+};
+
+window.saveAirline = async function() {
+  const en = document.getElementById('airline-en').value.trim();
+  const he = document.getElementById('airline-he').value.trim();
+  const bagKg = document.getElementById('airline-bag-kg').value.trim();
+  const trlSz = document.getElementById('airline-trl-sz').value.trim();
+  const trlKg = document.getElementById('airline-trl-kg').value.trim();
+  const bpSz  = document.getElementById('airline-bp-sz').value.trim();
+  if(!en||!he||!bagKg||!trlSz||!trlKg||!bpSz) { bTst('נא למלא את כל שדות החובה','err'); return; }
+
+  const rowNum = document.getElementById('airline-row-num').value;
+  const isEdit = !!rowNum;
+  const payload = {
+    'חברת_תעופה_באנגלית': en,
+    'חברת_תעופה_בעברית': he,
+    'גודל_מזוודה': document.getElementById('airline-bag-sz').value.trim(),
+    'משקל_מזוודה': bagKg,
+    'גודל_טרולי': trlSz,
+    'משקל_טרולי': trlKg,
+    'גודל_תיק_גב': bpSz,
+    'משקל_תיק_גב': document.getElementById('airline-bp-kg').value.trim(),
+    'מאיזה_גיל_אפשר_לטוס_ללא_ליווי': document.getElementById('airline-age').value.trim()
+  };
+  if(isEdit) payload['מספר_שורה'] = rowNum;
+
+  const btn = document.getElementById('airline-submit-btn');
+  btn.disabled=true; btn.textContent='⏳ שולח...';
+  const url = isEdit ? WH.A5_airline_upd : WH.A5_airline_add;
+  const ok = await submitWH(url, payload);
+  btn.disabled=false; btn.textContent=isEdit?'עדכן':'שמור';
+  if(ok) { closeM('m-airline'); showCountdown(); }
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.delAirline = async function(i) {
+  const a = getAirlines()[i];
+  if(!a) return;
+  if(!confirm(`אתה בטוח שאתה רוצה למחוק את "${a['חברת_תעופה_בעברית']}"?`)) return;
+  const ok = await submitWH(WH.A5_airline_del, {'מספר_שורה': a['מספר_שורה']});
+  if(ok) showCountdown();
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+// ─────────────────────────────
+// MAINTENANCE
+// ─────────────────────────────
+window.updateMaintStatus = function() {
+  const on = document.getElementById('maint-toggle').checked;
+  document.getElementById('maint-status-label').textContent = on ? '🔧 תחזוקה' : '✅ פעיל';
+  document.getElementById('maint-status-label').style.color = on ? '#dc2626' : '#15803d';
+  document.getElementById('maint-tog-label').textContent = on ? 'עבור לפעיל' : 'עבור לתחזוקה';
+};
+
+// Load maintenance defaults from A0
+function loadMaintenanceDefaults() {
+  const a0 = getA0();
+  const maint = a0['כיבוי_האתר'];
+  if(!maint) return;
+  const isMaint = maint['מצב_פעיל_או_תחזוקה'] === 'תחזוקה';
+  document.getElementById('maint-toggle').checked = isMaint;
+  updateMaintStatus();
+  if(maint['הודעת_תחזוקה']) document.getElementById('maint-editor').innerHTML = maint['הודעת_תחזוקה'];
+}
+
+window.mExec = function(cmd,val) { document.getElementById('maint-editor').focus(); document.execCommand(cmd,false,val||null); };
+window.insertMaintLink = function() { const u=prompt('הכנס כתובת URL:'); if(u){document.getElementById('maint-editor').focus();document.execCommand('createLink',false,u);} };
+
+window.sendMaintenance = async function() {
+  const html = document.getElementById('maint-editor').innerHTML;
+  const isMaint = document.getElementById('maint-toggle').checked;
+  const payload = {
+    'מצב_פעיל_או_תחזוקה': isMaint ? 'תחזוקה' : 'פעיל',
+    'הודעת_תחזוקה': html
+  };
+  const btn = document.querySelector('#m-maintenance .modal-foot .bo');
+  if(btn) { btn.disabled=true; btn.textContent='⏳ שולח...'; }
+  const ok = await submitWH(WH.A0_maintenance, payload);
+  if(btn) { btn.disabled=false; btn.textContent='עדכן'; }
+  if(ok) { closeM('m-maintenance'); showCountdown(); }
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+// Build full A0 JSON merging overrides
+function buildA0(overrides={}) {
+  const a0 = getA0();
+  return Object.assign({}, a0, overrides);
+}
+
+// ─────────────────────────────
+// HOLDS PANEL
+// ─────────────────────────────
+window.toggleHoldsPanel = function() {
+  const panel = document.getElementById('holds-panel');
+  const overlay = document.getElementById('panel-overlay');
+  const on = panel.classList.toggle('on');
+  overlay.style.display = on ? 'block' : 'none';
+  if(on) renderHoldsPanel();
+};
+
+function parseHoldDate(str) {
+  // format: "30/04/2026 בשעה 16:11"
+  if(!str) return null;
+  const m = str.match(/(\d{2})\/(\d{2})\/(\d{4}) בשעה (\d{2}):(\d{2})/);
+  if(!m) return null;
+  return new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5]);
+}
+
+function renderHoldsPanel() {
+  const holds = getHolds();
+  // filter by active cat
+  const catHolds = holds.filter(h => {
+    const of = findFlightByRowNum(h['מזהה_טיסת_הלוך']);
+    const rf = findFlightByRowNum(h['מזהה_טיסת_חזור']);
+    return (of && String(of['מזהה_קטגורייה']) === String(S.activeCatId)) ||
+           (rf && String(rf['מזהה_קטגורייה']) === String(S.activeCatId));
+  });
+
+  const body = document.getElementById('holds-panel-body');
+  if(!catHolds.length) {
+    body.innerHTML = '<div style="text-align:center;padding:20px;color:#94a3b8;font-size:13px;">אין תפיסות פעילות</div>';
+    return;
+  }
+
+  const now = new Date();
+  let activeHtml = '', expiredHtml = '';
+
+  for(const h of catHolds) {
+    const holdDate = parseHoldDate(h['תאריך_התפיסה']);
+    const hours = parseInt(h['לכמה_שעות_לתפוס']) || 24;
+    let isActive = false, diffHours = 0;
+    if(holdDate) {
+      const expiry = new Date(holdDate.getTime() + hours*3600000);
+      const diff = now - holdDate;
+      diffHours = Math.abs(Math.round(diff/3600000));
+      isActive = now < expiry;
+    }
+
+    const outFl = findFlightByRowNum(h['מזהה_טיסת_הלוך']);
+    const retFl = findFlightByRowNum(h['מזהה_טיסת_חזור']);
+    const outName = outFl ? (outFl['כינוי_טיסה'] || outFl['מספר_טיסה'] || '—') : '—';
+    const retName = retFl ? (retFl['כינוי_טיסה'] || retFl['מספר_טיסה'] || '—') : '—';
+
+    const card = `
+      <div class="hold-card ${isActive?'green':'red'}">
+        <div class="hold-card-title">${isActive ? `נשאר ${hours - diffHours} שעות` : `חורג ב ${diffHours - hours} שעות`}</div>
+        <div class="hold-row"><span class="hold-key">תאריך:</span> ${h['תאריך_התפיסה']||'—'}</div>
+        <div class="hold-row"><span class="hold-key">לפני:</span> ${diffHours} שעות</div>
+        <div class="hold-row"><span class="hold-key">ע"י:</span> ${h['מי_התופס']||'—'}</div>
+        <div class="hold-row"><span class="hold-key">שמור לשעות:</span> ${hours}</div>
+        <div class="hold-row"><span class="hold-key">הערות:</span> ${h['הערות']||'אין הערות'}</div>
+        <div style="height:1px;background:${isActive?'#bbf7d0':'#fecaca'};margin:8px 0;"></div>
+        <div class="hold-row"><span class="hold-key">טיסה הלוך:</span> ${outName}</div>
+        <div class="hold-row"><span class="hold-key" style="color:#94a3b8;font-size:10px;">ללא כבודה</span> <span style="font-size:10px;">${h['כמות_ללא_כבודה_הלוך']||0}</span></div>
+        <div class="hold-row"><span class="hold-key" style="color:#94a3b8;font-size:10px;">כולל טרולי</span> <span style="font-size:10px;">${h['כמות_כולל_טרולי_הלוך']||0}</span></div>
+        <div class="hold-row"><span class="hold-key" style="color:#94a3b8;font-size:10px;">כולל מזוודה</span> <span style="font-size:10px;">${h['כמות_כולל_מזוודה_הלוך']||0}</span></div>
+        <div class="hold-row"><span class="hold-key" style="color:#94a3b8;font-size:10px;">כולל טרולי ומזוודה</span> <span style="font-size:10px;">${h['כמות_כולל_טרולי_ומזוודה_הלוך']||0}</span></div>
+        <div class="hold-row"><span class="hold-key" style="color:#94a3b8;font-size:10px;">נסיעות פנים</span> <span style="font-size:10px;">${h['נסיעות_פנים_הלוך']||0}</span></div>
+        <div style="height:1px;background:${isActive?'#bbf7d0':'#fecaca'};margin:8px 0;"></div>
+        <div class="hold-row"><span class="hold-key">טיסה חזור:</span> ${retName}</div>
+        <div class="hold-row"><span class="hold-key" style="color:#94a3b8;font-size:10px;">ללא כבודה</span> <span style="font-size:10px;">${h['כמות_ללא_כבודה_חזור']||0}</span></div>
+        <div class="hold-row"><span class="hold-key" style="color:#94a3b8;font-size:10px;">כולל טרולי</span> <span style="font-size:10px;">${h['כמות_כולל_טרולי_חזור']||0}</span></div>
+        <div class="hold-row"><span class="hold-key" style="color:#94a3b8;font-size:10px;">כולל מזוודה</span> <span style="font-size:10px;">${h['כמות_כולל_מזוודה_חזור']||0}</span></div>
+        <div class="hold-row"><span class="hold-key" style="color:#94a3b8;font-size:10px;">כולל טרולי ומזוודה</span> <span style="font-size:10px;">${h['כמות_כולל_טרולי_ומזוודה_חזור']||0}</span></div>
+        <div class="hold-row"><span class="hold-key" style="color:#94a3b8;font-size:10px;">נסיעות פנים</span> <span style="font-size:10px;">${h['נסיעות_פנים_חזור']||0}</span></div>
+        <div style="height:1px;background:${isActive?'#bbf7d0':'#fecaca'};margin:8px 0;"></div>
+        <button class="btn bd btn-xs" style="width:100%;justify-content:center;" onclick="cancelHold(${h['מספר_שורה']})">🔓 בטל החזקה ושחרר מלאי</button>
+      </div>`;
+
+    if(isActive) activeHtml += card;
+    else expiredHtml += card;
+  }
+
+  body.innerHTML =
+    (activeHtml ? `<div style="font-size:11px;font-weight:700;color:#15803d;margin-bottom:8px;">✅ פעיל (בזמן)</div>${activeHtml}` : '') +
+    (expiredHtml ? `<div style="font-size:11px;font-weight:700;color:#b91c1c;margin:12px 0 8px;">❌ חרג מהזמן</div>${expiredHtml}` : '');
+}
+
+window.cancelHold = async function(rowNum) {
+  if(!confirm('אתה בטוח שאתה רוצה לבטל את התפיסה ולשחרר את המלאי?')) return;
+  const ok = await submitWH(WH.A1_hold_cancel, {'מספר_שורה': rowNum});
+  if(ok) showCountdown();
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+// ─────────────────────────────
+// HOLD FORM
+// ─────────────────────────────
+function populateHoldFlightSelects() {
+  const outSel = document.getElementById('h-out-fl');
+  const retSel = document.getElementById('h-ret-fl');
+  while(outSel.options.length > 1) outSel.remove(1);
+  while(retSel.options.length > 1) retSel.remove(1);
+  const flights = getFlightsByCat(S.activeCatId);
+  flights.filter(f=>f['כיוון']==='הלוך').forEach(f => {
+    outSel.add(new Option(f['כינוי_טיסה']||f['מספר_טיסה']||'טיסה', f['מזהה_טיסה']));
+  });
+  flights.filter(f=>f['כיוון']==='חזור').forEach(f => {
+    retSel.add(new Option(f['כינוי_טיסה']||f['מספר_טיסה']||'טיסה', f['מזהה_טיסה']));
+  });
+}
+
+window.onHoldFlightChange = function(dir) {
+  const prefix = dir === 'out' ? 'h-out' : 'h-ret';
+  const rowNum = document.getElementById(prefix+'-fl').value;
+  const f = findFlightByRowNum(rowNum);
+  if(!f) return;
+  const setMax = (id, maxId, val) => {
+    const el = document.getElementById(id); if(el) { el.max = val; el.value = 0; }
+    const ml = document.getElementById(maxId); if(ml) ml.textContent = `מקס׳ ${val}`;
+  };
+  setMax(prefix+'-none', prefix+'-none-max', f['מלאי_ללא_כבודה']||0);
+  setMax(prefix+'-trl',  prefix+'-trl-max',  f['מלאי_כולל_טרולי']||0);
+  setMax(prefix+'-bag',  prefix+'-bag-max',  f['מלאי_כולל_מזוודה']||0);
+  setMax(prefix+'-both', prefix+'-both-max', f['מלאי_כולל_מזוודה_וטרולי']||0);
+  const tl = document.getElementById(prefix+'-travel-max');
+  if(tl) tl.textContent = `(זמין: ${f['מלאי_נסיעות_פנים']||0})`;
+  const ti = document.getElementById(prefix+'-travel');
+  if(ti) { ti.max = f['מלאי_נסיעות_פנים']||0; ti.value = 0; }
+};
+
+window.adjHours = function(d) {
+  const el = document.getElementById('h-hours');
+  el.value = Math.max(1, (+el.value||24)+d);
+};
+
+window.saveHold = async function() {
+  const outFl = document.getElementById('h-out-fl').value;
+  const retFl = document.getElementById('h-ret-fl').value;
+  if(!outFl && !retFl) { bTst('יש לבחור לפחות טיסה אחת (הלוך או חזור)','err'); return; }
+
+  const payload = {
+    'תאריך_התפיסה': nowForHold(),
+    'לכמה_שעות_לתפוס': document.getElementById('h-hours').value,
+    'מזהה_קטגורייה': S.activeCatId,
+    'מזהה_טיסת_הלוך': outFl,
+    'כמות_ללא_כבודה_הלוך': document.getElementById('h-out-none').value,
+    'כמות_כולל_טרולי_הלוך': document.getElementById('h-out-trl').value,
+    'כמות_כולל_מזוודה_הלוך': document.getElementById('h-out-bag').value,
+    'כמות_כולל_טרולי_ומזוודה_הלוך': document.getElementById('h-out-both').value,
+    'נסיעות_פנים_הלוך': document.getElementById('h-out-travel').value,
+    'מוצרים_להוסיף_הלוך': document.getElementById('h-out-prod').value,
+    'מזהה_טיסת_חזור': retFl,
+    'כמות_ללא_כבודה_חזור': document.getElementById('h-ret-none').value,
+    'כמות_כולל_טרולי_חזור': document.getElementById('h-ret-trl').value,
+    'כמות_כולל_מזוודה_חזור': document.getElementById('h-ret-bag').value,
+    'כמות_כולל_טרולי_ומזוודה_חזור': document.getElementById('h-ret-both').value,
+    'נסיעות_פנים_חזור': document.getElementById('h-ret-travel').value,
+    'מוצרים_להוסיף_חזור': document.getElementById('h-ret-prod').value,
+    'מי_התופס': document.getElementById('h-by').value,
+    'הערות': document.getElementById('h-notes').value
+  };
+  const btn = document.getElementById('hold-submit-btn');
+  btn.disabled=true; btn.textContent='⏳ שולח...';
+  const ok = await submitWH(WH.A1_hold_save, payload);
+  btn.disabled=false; btn.textContent='💾 שמור תפיסה';
+  if(ok) { closeM('m-hold'); showCountdown(); }
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+// ─────────────────────────────
+// CATEGORIES
+// ─────────────────────────────
+function rCats() {
+  const el = document.getElementById('cats-list');
+  const order = getCatOrder();
+  const cats = getCats();
+  let sorted = [];
+  for(const id of order) {
+    if(id===0||id==='0') continue;
+    const c = findCatById(id);
+    if(c) sorted.push(c);
+  }
+  for(const c of cats) {
+    if(!sorted.find(x=>x['מזהה_קטגורייה']==c['מזהה_קטגורייה'])) sorted.push(c);
+  }
+  if(!sorted.length) {
+    el.innerHTML = '<div style="padding:20px;text-align:center;color:#64748b;font-size:13px;">אין קטגוריות</div>';
+    return;
+  }
+  el.innerHTML = sorted.map(c => `
+    <div class="cat-row">
+      <div class="cat-dot" style="background:${c['פעיל_או_כבוי']==='פעיל'?'#ff681a':'#cbd5e1'}"></div>
+      <div style="flex:1;">
+        <div class="cat-name">${c['שם_קטגורייה']||'—'}</div>
+        <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${c['תאריך_עדכון']||''}</div>
+      </div>
+      <span class="badge ${c['פעיל_או_כבוי']==='פעיל'?'bv':'bi'}">${c['פעיל_או_כבוי']||'כבוי'}</span>
+      <button class="btn btn-xs ${c['פעיל_או_כבוי']==='פעיל'?'bv':'bi'}" style="background:${c['פעיל_או_כבוי']==='פעיל'?'#dcfce7':'#f1f5f9'};border:none!important;color:${c['פעיל_או_כבוי']==='פעיל'?'#15803d':'#475569'};font-weight:700;" onclick="toggleCatActive('${c['מזהה_קטגורייה']}','${c['פעיל_או_כבוי']}',${c['מספר_שורה']||0})">${c['פעיל_או_כבוי']==='פעיל'?'✅ פעיל':'⭕ כבוי'}</button>
+      <button class="btn bg btn-xs" onclick="editCat('${c['מזהה_קטגורייה']}')">✏️ ערוך</button>
+      <button class="btn bd btn-xs" onclick="delCat('${c['מזהה_קטגורייה']}',${c['מספר_שורה']||0})">🗑</button>
+    </div>`).join('');
+}
+
+window.toggleCatActive = async function(id, current, rowNum) {
+  const newState = current === 'פעיל' ? 'כבוי' : 'פעיל';
+  if(!confirm(`אתה בטוח שאתה רוצה ל${newState === 'פעיל'?'הפעיל':'כבות'} את הקטגוריה?`)) return;
+  const ok = await submitWH(WH.A4_cat_toggle, {'מספר_שורה': rowNum, 'פעיל_או_כבוי': newState});
+  if(ok) showCountdown();
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.delCat = async function(id, rowNum) {
+  // Check for active flights/deals
+  const flCount = getFlightsByCat(id).length;
+  const dlCount = getDealsByCat(id).length;
+  if(flCount || dlCount) { bTst('לא ניתן למחוק קטגוריה שיש עליה טיסות או דילים פעילים','err'); return; }
+  if(!confirm('אתה בטוח שאתה רוצה למחוק את הקטגוריה לצמיתות?')) return;
+  const ok = await submitWH(WH.A4_cat_del, {'מספר_שורה': rowNum});
+  if(ok) showCountdown();
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.openNewCatModal = function() {
+  document.getElementById('mc-t').textContent = 'קטגוריה חדשה';
+  document.getElementById('ce-idx').value = '';
+  ['c-nm','c-id','c-headline'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('c-ac').checked = true;
+  document.getElementById('c-rate').value = '3.65';
+  document.getElementById('c-default-open').value = 'הלוך חזור';
+  document.getElementById('c-maxord').value = '10';
+  document.getElementById('c-bag').value = '40';
+  document.getElementById('c-trl').value = '60';
+  document.getElementById('c-out').value = '0';
+  document.getElementById('c-ret').value = '0';
+  document.getElementById('c-note-editor').innerHTML = 'ההרשמה כפופה לתקנון שלנו';
+  document.getElementById('cat-submit-btn').textContent = 'שמור';
+  openM('m-cat');
+};
+
+window.editCat = function(id) {
+  const c = findCatById(id);
+  if(!c) return;
+  document.getElementById('mc-t').textContent = 'ערוך קטגוריה';
+  document.getElementById('ce-idx').value = c['מספר_שורה'] || '';
+  document.getElementById('c-nm').value = c['שם_קטגורייה'] || '';
+  document.getElementById('c-id').value = c['מזהה_קטגורייה'] || '';
+  document.getElementById('c-ac').checked = c['פעיל_או_כבוי'] === 'פעיל';
+  document.getElementById('c-rate').value = c['תעריף_שקל_לדולר'] || '3.65';
+  document.getElementById('c-default-open').value = c['מה_לפתוח_ברירת_מחדל'] || 'הלוך חזור';
+  document.getElementById('c-maxord').value = c['מקסימום_הזמנה'] || 10;
+  document.getElementById('c-bag').value = c['מחיר_ברירת_מחדל_מזוודה'] || 40;
+  document.getElementById('c-trl').value = c['מחיר_ברירת_מחדל_טרולי'] || 60;
+  document.getElementById('c-out').value = c['מחיר_ברירת_מחדל_הלוך_בלבד'] || 0;
+  document.getElementById('c-ret').value = c['מחיר_ברירת_מחדל_חזור_בלבד'] || 0;
+  document.getElementById('c-headline').value = c['כותרת_ראשית_לקטגורייה'] || '';
+  document.getElementById('c-note-editor').innerHTML = c['הערה_על_הקטגורייה'] || 'ההרשמה כפופה לתקנון שלנו';
+  document.getElementById('cat-submit-btn').textContent = 'עדכן';
+  openM('m-cat');
+};
+
+window.catNoteExec = function(cmd,val){ document.getElementById('c-note-editor').focus(); document.execCommand(cmd,false,val||null); };
+window.insertCatNoteLink = function(){ const u=prompt('הכנס כתובת URL:'); if(u){document.getElementById('c-note-editor').focus();document.execCommand('createLink',false,u);} };
+
+window.saveCat = async function() {
+  const nm = document.getElementById('c-nm').value.trim();
+  const id = document.getElementById('c-id').value.trim();
+  if(!nm||!id) { bTst('נא למלא שם ומזהה קטגוריה','err'); return; }
+  const rowNum = document.getElementById('ce-idx').value;
+  const isEdit = !!rowNum;
+  const payload = {
+    'מספר_שורה': rowNum || undefined,
+    'תאריך_עדכון': nowStr(),
+    'מזהה_קטגורייה': id,
+    'שם_קטגורייה': nm,
+    'פעיל_או_כבוי': document.getElementById('c-ac').checked ? 'פעיל' : 'כבוי',
+    'תעריף_שקל_לדולר': document.getElementById('c-rate').value,
+    'מה_לפתוח_ברירת_מחדל': document.getElementById('c-default-open').value,
+    'מקסימום_הזמנה': document.getElementById('c-maxord').value,
+    'מחיר_ברירת_מחדל_מזוודה': document.getElementById('c-bag').value,
+    'מחיר_ברירת_מחדל_טרולי': document.getElementById('c-trl').value,
+    'מחיר_ברירת_מחדל_הלוך_בלבד': document.getElementById('c-out').value,
+    'מחיר_ברירת_מחדל_חזור_בלבד': document.getElementById('c-ret').value,
+    'כותרת_ראשית_לקטגורייה': document.getElementById('c-headline').value,
+    'הערה_על_הקטגורייה': document.getElementById('c-note-editor').innerHTML
+  };
+  if(!isEdit) delete payload['מספר_שורה'];
+
+  const btn = document.getElementById('cat-submit-btn');
+  btn.disabled=true; btn.textContent='⏳ שולח...';
+  const url = isEdit ? WH.A4_cat_update : WH.A4_cat_add;
+  const ok = await submitWH(url, payload);
+  btn.disabled=false; btn.textContent=isEdit?'עדכן':'שמור';
+  if(ok) {
+    if(!isEdit) {
+      // Also update A0 order
+      const a0 = buildA0();
+      const order = getCatOrder();
+      order.push(id);
+      a0['סדר_קטגוריות'] = order;
+      await submitWH(WH.A0_settings, a0);
+    }
+    closeM('m-cat'); showCountdown();
+  } else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.saveCatOrder = async function() {
+  const items = document.querySelectorAll('#cat-order-list .drag-item');
+  const ids = Array.from(items).map(i=>i.dataset.catId);
+  const defZone = document.getElementById('cat-default-zone');
+  const defId = defZone.dataset.defaultId || '';
+  const finalOrder = defId ? [defId, ...ids.filter(x=>x!==defId)] : (ids.length ? ids : [0]);
+  if(!finalOrder[0]) finalOrder[0] = 0;
+  const a0 = buildA0({'סדר_קטגוריות': finalOrder});
+  const ok = await submitWH(WH.A0_settings, a0);
+  if(ok) { closeM('m-cat-order'); showCountdown(); }
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+function populateDealCatSelect() {
+  const sel = document.getElementById('d-cat-id');
+  while(sel.options.length > 1) sel.remove(1);
+  getCats().forEach(c => sel.add(new Option(c['שם_קטגורייה'], c['מזהה_קטגורייה'])));
+}
+
+// ─────────────────────────────
+// FLIGHTS
+// ─────────────────────────────
+function rFlights() {
+  const cats = getCats();
+  if(!cats.length) {
+    ['out','ret'].forEach(dir => {
+      document.getElementById('flights-'+dir+'-list').innerHTML = '<div style="text-align:center;padding:20px;color:#dc2626;font-size:13px;">אין קטגוריות – הוסף קטגוריה תחילה</div>';
+    });
+    return;
+  }
+  renderFlDir('out');
+  renderFlDir('ret');
+  updateDashStats();
+}
+
+function sortFlightsByDate(flights) {
+  return [...flights].sort((a,b) => {
+    const da = a['תאריך_לועזי'] || '';
+    const db = b['תאריך_לועזי'] || '';
+    const ha = a['שעת_המראה'] || '';
+    const hb = b['שעת_המראה'] || '';
+    return da.localeCompare(db) || ha.localeCompare(hb);
+  });
+}
+
+function renderFlDir(dir) {
+  const dirHe = dir === 'out' ? 'הלוך' : 'חזור';
+  const allFlights = getFlightsByCat(S.activeCatId).filter(f=>f['כיוון']===dirHe);
+  const list = sortFlightsByDate(allFlights);
+  const el = document.getElementById('flights-'+dir+'-list');
+  if(!list.length) {
+    el.innerHTML = `<div style="text-align:center;padding:20px;color:#64748b;font-size:13px;">אין טיסות ${dir==='out'?'הלוך':'חזור'}. לחץ "+ הוסף טיסה ${dir==='out'?'הלוך':'חזור'}".</div>`;
+    return;
+  }
+  el.innerHTML = list.map(f => {
+    const rowNum = f['מזהה_טיסה'];
+    const total = (parseInt(f['מלאי_ללא_כבודה'])||0)+(parseInt(f['מלאי_כולל_טרולי'])||0)+(parseInt(f['מלאי_כולל_מזוודה'])||0)+(parseInt(f['מלאי_כולל_מזוודה_וטרולי'])||0);
+    const active = f['האם_הטיסה_פעילה'] !== 'לא';
+    return `<div class="fl-card">
+      <div class="fl-head">
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="font-size:15px;font-weight:900;color:#252941;">${f['כינוי_טיסה']||f['מספר_טיסה']||'—'}</span>
+            <span style="font-size:22px;font-weight:900;color:#ff681a;">$${f['מחיר_בסיס']||0}</span>
+            ${(f['מחיר_מבצע']&&+f['מחיר_מבצע']>0)?`<span style="font-size:14px;font-weight:700;color:#059669;background:#f0fdf4;padding:2px 8px;border-radius:4px;border:1px solid #bbf7d0;">מבצע: $${f['מחיר_מבצע']}</span>`:''}
+          </div>
+          <div style="font-size:10px;color:#94a3b8;margin-bottom:8px;">${f['תאריך_עדכון']||''} &nbsp;|&nbsp; ${f['תאריך_לועזי']||''} ${f['שעת_המראה']?'• '+f['שעת_המראה']:''}</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="inv-chip inv-total" style="min-width:90px;"><div class="inv-chip-val">${total}</div><div class="inv-chip-lbl">מלאי כללי</div></div>
+            <button class="btn bg btn-xs" onclick="toggleFl('${rowNum}')">📦 פרטי מלאי <span id="cv-txt-${rowNum}">▼</span></button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+          <button class="btn btn-xs" style="background:${active?'#dcfce7':'#f1f5f9'};border:none!important;color:${active?'#15803d':'#475569'};font-weight:700;" onclick="toggleFlActive('${rowNum}','${f['האם_הטיסה_פעילה']||'כן'}')">${active?'✅ פעיל':'⭕ כבוי'}</button>
+          <button class="btn bo btn-xs" onclick="editFl('${rowNum}')">✏️ ערוך טיסה</button>
+          <button class="btn bd btn-xs" onclick="delFl('${rowNum}')">🗑 מחק טיסה</button>
+        </div>
+      </div>
+      <div class="fl-body hide" id="flb-${rowNum}">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div class="inv-chip inv-none"><div class="inv-chip-val">${f['מלאי_ללא_כבודה']||0}</div><div class="inv-chip-lbl">ללא כבודה</div></div>
+          <div class="inv-chip inv-trl"><div class="inv-chip-val">${f['מלאי_כולל_טרולי']||0}</div><div class="inv-chip-lbl">כולל טרולי</div></div>
+          <div class="inv-chip inv-bag"><div class="inv-chip-val">${f['מלאי_כולל_מזוודה']||0}</div><div class="inv-chip-lbl">כולל מזוודה</div></div>
+          <div class="inv-chip inv-both"><div class="inv-chip-val">${f['מלאי_כולל_מזוודה_וטרולי']||0}</div><div class="inv-chip-lbl">מזוודה + טרולי</div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;padding-top:8px;border-top:2px dashed #e2e8f0;">
+          <div class="inv-chip inv-travel"><div class="inv-chip-val">${f['מלאי_נסיעות_פנים']||0}</div><div class="inv-chip-lbl">נסיעות פנים</div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.toggleFl = function(rowNum) {
+  const b = document.getElementById('flb-'+rowNum);
+  const t = document.getElementById('cv-txt-'+rowNum);
+  if(!b) return;
+  b.classList.toggle('hide');
+  if(t) t.textContent = b.classList.contains('hide') ? '▼' : '▲';
+};
+
+window.toggleFlActive = async function(rowNum, current) {
+  const newState = current === 'לא' ? 'כן' : 'לא';
+  const action = newState === 'כן' ? 'להפעיל' : 'לכבות';
+  if(!confirm(`אתה בטוח שאתה רוצה ${action} את הטיסה?`)) return;
+  const f = findFlightByRowNum(rowNum);
+  const ok = await submitWH(WH.A2_fl_toggle, {'מספר_שורה': f?.['מספר_שורה'], 'האם_הטיסה_פעילה': newState});
+  if(ok) showCountdown();
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.delFl = async function(rowNum) {
+  if(!confirm('אתה בטוח שאתה רוצה למחוק לצמיתות את הטיסה?')) return;
+  const f = findFlightByRowNum(rowNum);
+  const ok = await submitWH(WH.A2_fl_del, {'מספר_שורה_באקסל': f?.['מספר_שורה']});
+  if(ok) showCountdown();
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.openFlModal = function(dir) {
+  const airlines = getAirlines();
+  if(!airlines.length) {
+    bTst('קודם הוסף חברת תעופה – גלול למטה בדאשבורד','err');
+    return;
+  }
+  const cats = getCats();
+  if(!cats.length) { bTst('אין קטגוריות – הוסף קטגוריה תחילה','err'); return; }
+
+  document.getElementById('mf-t').textContent = 'טיסה חדשה';
+  document.getElementById('fe-row-num').value = '';
+  document.getElementById('mf-del-btn').style.display = 'none';
+  document.getElementById('fl-submit-btn').textContent = 'שמור';
+  document.getElementById('f-dir').value = dir === 'out' ? 'הלוך' : 'חזור';
+  document.getElementById('f-charter').value = 'סדיר';
+  ['f-pname','f-nickname','f-dy','f-dt','f-heb-dt','f-nm','f-du','f-dp','f-ar'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  if(dir==='out') {
+    document.getElementById('f-fr').value='תל אביב'; document.getElementById('f-iata-fr').value='TLV';
+    document.getElementById('f-to').value=''; document.getElementById('f-iata-to').value='';
+  } else {
+    document.getElementById('f-fr').value=''; document.getElementById('f-iata-fr').value='';
+    document.getElementById('f-to').value='תל אביב'; document.getElementById('f-iata-to').value='TLV';
+  }
+  ['f-inv-none','f-inv-trl','f-inv-bag','f-inv-both','f-inv-travel'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value='0'; });
+  document.getElementById('f-pr').value='310'; document.getElementById('f-pr-sale').value='0';
+  document.getElementById('f-bag-pr').value='40'; document.getElementById('f-trl-pr').value='60';
+  document.getElementById('f-oos').value='אזל מהמלאי';
+  document.getElementById('f-travel-allowed-chk').checked=false;
+  document.getElementById('f-travel-wrap').style.display='none';
+  document.getElementById('f-trvco').value=''; document.getElementById('f-trv-pr').value='0';
+  document.getElementById('f-trv-note').innerHTML='אני מאשר כי ידוע לי שהאחריות הבלעדית על ביצוע הנסיעה חלה על חברת ההסעות המבצעת. <strong>החברה אינה אחראית לעיכובים בדרך</strong>, ולא תישא בכל אחריות לנזק ישיר או עקיף.';
+  document.getElementById('f-oneway-chk').checked=false;
+  document.getElementById('f-oneway-fee-wrap').style.display='none';
+  document.getElementById('f-oneway-fee').value='0';
+  document.getElementById('f-ac').checked=true;
+  document.getElementById('f-op').value='';
+  openM('m-fl');
+};
+
+window.editFl = function(rowNum) {
+  const f = findFlightByRowNum(rowNum);
+  if(!f) return;
+  document.getElementById('mf-t').textContent = 'ערוך טיסה';
+  document.getElementById('fe-row-num').value = rowNum;
+  document.getElementById('mf-del-btn').style.display = 'inline-flex';
+  document.getElementById('fl-submit-btn').textContent = 'עדכן';
+  document.getElementById('f-dir').value = f['כיוון'] || 'הלוך';
+  document.getElementById('f-charter').value = f["סדיר_או_צ'ארטר"] || 'סדיר';
+  document.getElementById('f-pname').value = f['שם_מוצר'] || '';
+  document.getElementById('f-nickname').value = f['כינוי_טיסה'] || '';
+  document.getElementById('f-dy').value = f['יום'] || '';
+  document.getElementById('f-dt').value = f['תאריך_לועזי'] || '';
+  document.getElementById('f-heb-dt').value = f['תאריך_עברי'] || '';
+  document.getElementById('f-nm').value = f['מספר_טיסה'] || '';
+  document.getElementById('f-op').value = f['חברת_תעופה'] || '';
+  document.getElementById('f-du').value = f['משך_טיסה'] || '';
+  document.getElementById('f-fr').value = f['מוצא'] || '';
+  document.getElementById('f-iata-fr').value = f['יאטא_מוצא'] || '';
+  document.getElementById('f-to').value = f['יעד'] || '';
+  document.getElementById('f-iata-to').value = f['יאטא_יעד'] || '';
+  document.getElementById('f-dp').value = f['שעת_המראה'] || '';
+  document.getElementById('f-ar').value = f['שעת_נחיתה'] || '';
+  document.getElementById('f-inv-none').value = f['מלאי_ללא_כבודה'] || 0;
+  document.getElementById('f-inv-trl').value = f['מלאי_כולל_טרולי'] || 0;
+  document.getElementById('f-inv-bag').value = f['מלאי_כולל_מזוודה'] || 0;
+  document.getElementById('f-inv-both').value = f['מלאי_כולל_מזוודה_וטרולי'] || 0;
+  document.getElementById('f-inv-travel').value = f['מלאי_נסיעות_פנים'] || 0;
+  document.getElementById('f-pr').value = f['מחיר_בסיס'] || 0;
+  document.getElementById('f-pr-sale').value = f['מחיר_מבצע'] || 0;
+  document.getElementById('f-bag-pr').value = f['מחיר_מזוודה'] || 40;
+  document.getElementById('f-trl-pr').value = f['מחיר_טרולי'] || 60;
+  document.getElementById('f-oos').value = f['האם_להציג_אזל_המלאי_או_בקש_הצעת_מחיר'] || 'אזל מהמלאי';
+  const trv = f['האם_ניתן_להוסיף_נסיעות_פנים'] === 'כן';
+  document.getElementById('f-travel-allowed-chk').checked = trv;
+  document.getElementById('f-travel-wrap').style.display = trv ? 'block' : 'none';
+  document.getElementById('f-trvco').value = f['חברת_נסיעות_פנים'] || '';
+  document.getElementById('f-trv-pr').value = f['מחיר_נסיעות_פנים'] || 0;
+  document.getElementById('f-trv-note').innerHTML = f['הערה_על_נסיעות_פנים_HTML'] || '';
+  const ow = f['האם_ניתן_לקנות_כיוון_אחד'] === 'כן';
+  document.getElementById('f-oneway-chk').checked = ow;
+  document.getElementById('f-oneway-fee-wrap').style.display = ow ? 'block' : 'none';
+  document.getElementById('f-oneway-fee').value = f['קנס_על_כיוון_אחד'] || 0;
+  document.getElementById('f-ac').checked = f['האם_הטיסה_פעילה'] !== 'לא';
+  openM('m-fl');
+};
+
+window.fTrvExec = function(cmd,val){ document.getElementById('f-trv-note').focus(); document.execCommand(cmd,false,val||null); };
+window.insertFlTrvLink = function(){ const u=prompt('הכנס כתובת URL:'); if(u){document.getElementById('f-trv-note').focus();document.execCommand('createLink',false,u);} };
+
+window.saveFl = async function() {
+  const req = ['f-pname','f-nickname','f-dy','f-dt','f-heb-dt','f-nm','f-du','f-fr','f-iata-fr','f-to','f-iata-to','f-dp','f-ar'];
+  for(const id of req) {
+    if(!document.getElementById(id).value.trim()) { bTst('נא למלא את כל שדות החובה','err'); return; }
+  }
+  if(!document.getElementById('f-op').value) { bTst('נא לבחור חברת תעופה','err'); return; }
+
+  const rowNum = document.getElementById('fe-row-num').value;
+  const isEdit = !!rowNum;
+  const payload = {
+    'תאריך_עדכון': nowStr(),
+    'מזהה_קטגורייה': S.activeCatId,
+    'כיוון': document.getElementById('f-dir').value,
+    "סדיר_או_צ'ארטר": document.getElementById('f-charter').value,
+    'שם_מוצר': document.getElementById('f-pname').value,
+    'כינוי_טיסה': document.getElementById('f-nickname').value,
+    'יום': document.getElementById('f-dy').value,
+    'תאריך_לועזי': document.getElementById('f-dt').value,
+    'תאריך_עברי': document.getElementById('f-heb-dt').value,
+    'מספר_טיסה': document.getElementById('f-nm').value,
+    'חברת_תעופה': document.getElementById('f-op').value,
+    'משך_טיסה': document.getElementById('f-du').value,
+    'מוצא': document.getElementById('f-fr').value,
+    'יאטא_מוצא': document.getElementById('f-iata-fr').value,
+    'יעד': document.getElementById('f-to').value,
+    'יאטא_יעד': document.getElementById('f-iata-to').value,
+    'שעת_המראה': document.getElementById('f-dp').value,
+    'שעת_נחיתה': document.getElementById('f-ar').value,
+    'מלאי_ללא_כבודה': document.getElementById('f-inv-none').value,
+    'מלאי_כולל_טרולי': document.getElementById('f-inv-trl').value,
+    'מלאי_כולל_מזוודה': document.getElementById('f-inv-bag').value,
+    'מלאי_כולל_מזוודה_וטרולי': document.getElementById('f-inv-both').value,
+    'מלאי_נסיעות_פנים': document.getElementById('f-inv-travel').value,
+    'מחיר_בסיס': document.getElementById('f-pr').value,
+    'מחיר_מבצע': document.getElementById('f-pr-sale').value,
+    'מחיר_מזוודה': document.getElementById('f-bag-pr').value,
+    'מחיר_טרולי': document.getElementById('f-trl-pr').value,
+    'האם_להציג_אזל_המלאי_או_בקש_הצעת_מחיר': document.getElementById('f-oos').value,
+    'האם_ניתן_להוסיף_נסיעות_פנים': document.getElementById('f-travel-allowed-chk').checked ? 'כן' : 'לא',
+    'חברת_נסיעות_פנים': document.getElementById('f-trvco').value,
+    'מחיר_נסיעות_פנים': document.getElementById('f-trv-pr').value,
+    'הערה_על_נסיעות_פנים_HTML': document.getElementById('f-trv-note').innerHTML,
+    'האם_ניתן_לקנות_כיוון_אחד': document.getElementById('f-oneway-chk').checked ? 'כן' : 'לא',
+    'קנס_על_כיוון_אחד': document.getElementById('f-oneway-fee').value,
+    'האם_הטיסה_פעילה': document.getElementById('f-ac').checked ? 'כן' : 'לא'
+  };
+  if(isEdit) { const f = findFlightByRowNum(rowNum); payload['מספר_שורה'] = f?.['מספר_שורה']; }
+
+  const btn = document.getElementById('fl-submit-btn');
+  btn.disabled=true; btn.textContent='⏳ שולח...';
+  const url = isEdit ? WH.A2_fl_update : WH.A2_fl_add;
+  const ok = await submitWH(url, payload);
+  btn.disabled=false; btn.textContent=isEdit?'עדכן':'שמור';
+  if(ok) { closeM('m-fl'); showCountdown(); }
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.delFlFromModal = async function() {
+  const rowNum = document.getElementById('fe-row-num').value;
+  if(!rowNum) return;
+  if(!confirm('אתה בטוח שאתה רוצה למחוק לצמיתות את הטיסה?')) return;
+  const f = findFlightByRowNum(rowNum);
+  const ok = await submitWH(WH.A2_fl_del, {'מספר_שורה_באקסל': f?.['מספר_שורה']});
+  if(ok) { closeM('m-fl'); showCountdown(); }
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+// ─────────────────────────────
+// DEALS
+// ─────────────────────────────
+function rDeals() {
+  const cats = getCats();
+  if(!cats.length) {
+    document.getElementById('deals-list').innerHTML = '<div style="text-align:center;padding:40px;color:#dc2626;font-size:13px;">אין קטגוריות – הוסף קטגוריה תחילה</div>';
+    return;
+  }
+  const el = document.getElementById('deals-list');
+  const order = getDealOrder(S.activeCatId);
+  const allDeals = getDealsByCat(S.activeCatId);
+
+  let sorted = [];
+  for(const num of order) {
+    const d = allDeals.find(x => String(x['מספר_דיל']) === String(num));
+    if(d) sorted.push(d);
+  }
+  for(const d of allDeals) {
+    if(!sorted.find(x=>x['מספר_דיל']==d['מספר_דיל'])) sorted.push(d);
+  }
+
+  if(!sorted.length) {
+    el.innerHTML = '<div style="text-align:center;padding:40px;color:#64748b;font-size:13px;">אין דילים עדיין.</div>';
+    return;
+  }
+  el.innerHTML = sorted.map(d => {
+    const inv = calcDealInv(d);
+    const active = d['דיל_פעיל_או_כבוי'] !== 'כבוי';
+    return `<div class="dl-card">
+      <div class="dl-head">
+        <div>
+          <div class="dl-title">דיל מספר ${d['מספר_דיל']||''} – ${d['שם_הדיל']||''}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:3px;">${d['תאריך_עדכון']||''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="dl-price">$${d['מחיר']||0}</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.6);">מלאי: <strong style="color:white;">${inv !== null ? inv : '—'}</strong></div>
+          <button class="btn btn-xs" style="background:${active?'rgba(34,197,94,0.2)':'rgba(100,116,139,0.2)'};border:none!important;color:${active?'#86efac':'#cbd5e1'};font-weight:700;" onclick="toggleDlActive('${d['מספר_שורה']}','${d['דיל_פעיל_או_כבוי']||'פעיל'}')">${active?'✅ פעיל':'⭕ כבוי'}</button>
+          <button class="btn btn-xs" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2)!important;color:white;" onclick="editDl('${d['מספר_שורה']}')">✏️</button>
+          <button class="btn btn-xs" style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.4)!important;color:#fca5a5;" onclick="delDl('${d['מספר_שורה']}','${d['מספר_דיל']}')">🗑 מחק</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function calcDealInv(d) {
+  const getFlInv = (flRowNum, invType, travelLinked) => {
+    const f = findFlightByRowNum(flRowNum);
+    if(!f) return { inv: null, travel: null };
+    const types = String(invType||'').split(',').map(s=>s.trim()).filter(Boolean);
+    let inv = null;
+    if(types.length) {
+      const vals = types.map(t => {
+        if(t==='ללא כבודה') return parseInt(f['מלאי_ללא_כבודה'])||0;
+        if(t==='כולל מזוודה') return parseInt(f['מלאי_כולל_מזוודה'])||0;
+        if(t==='כולל טרולי') return parseInt(f['מלאי_כולל_טרולי'])||0;
+        if(t==='כולל טרולי ומזוודה') return parseInt(f['מלאי_כולל_מזוודה_וטרולי'])||0;
+        return 0;
+      });
+      inv = Math.max(...vals); // Step A/B: take MAXIMUM across inventory types
+    }
+    const travel = travelLinked ? (parseInt(f['מלאי_נסיעות_פנים'])||0) : null;
+    return { inv, travel };
+  };
+
+  const out = getFlInv(d['מזהה_טיסה_הלוך'], d['מלאי_מקושר_הלוך'], d['מלאי_מקושר_נסיעות_פנים_הלוך']==='כן');
+  const ret = getFlInv(d['מזהה_טיסה_חזור'], d['מלאי_מקושר_חזור'], d['מלאי_מקושר_נסיעות_פנים_חזור']==='כן');
+
+  // Step C: min between out and ret inventory
+  let flightInv = null;
+  if(out.inv !== null && ret.inv !== null) flightInv = Math.min(out.inv, ret.inv);
+  else if(out.inv !== null) flightInv = out.inv;
+  else if(ret.inv !== null) flightInv = ret.inv;
+
+  // Travel: min of out travel and ret travel
+  let travelInv = null;
+  if(out.travel !== null && ret.travel !== null) travelInv = Math.min(out.travel, ret.travel);
+  else if(out.travel !== null) travelInv = out.travel;
+  else if(ret.travel !== null) travelInv = ret.travel;
+
+  // Final: min of flightInv and travelInv (if travel exists)
+  if(flightInv !== null && travelInv !== null) return Math.min(flightInv, travelInv);
+  if(flightInv !== null) return flightInv;
+  return null;
+}
+
+window.toggleDlActive = async function(rowNum, current) {
+  const newState = current === 'כבוי' ? 'פעיל' : 'כבוי';
+  if(!confirm(`אתה בטוח שאתה רוצה ל${newState==='פעיל'?'הפעיל':'כבות'} את הדיל?`)) return;
+  const ok = await submitWH(WH.A3_dl_toggle, {'מספר_שורה': rowNum, 'האם_הדיל_פעיל': newState});
+  if(ok) showCountdown();
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.delDl = async function(rowNum, dealNum) {
+  if(!confirm('אתה בטוח שאתה רוצה למחוק לצמיתות את הדיל?')) return;
+  const ok = await submitWH(WH.A3_dl_del, {'מספר_שורה_באקסל': rowNum});
+  if(ok) showCountdown();
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.openNewDlModal = function() {
+  const cats = getCats();
+  if(!cats.length) { bTst('אין קטגוריות – הוסף קטגוריה תחילה','err'); return; }
+  // Check for flights in this cat
+  const flights = getFlightsByCat(S.activeCatId);
+  if(!flights.length) { bTst('לא ניתן להוסיף דיל לקטגוריה ללא טיסות','err'); return; }
+
+  document.getElementById('md-t').textContent = 'דיל חדש';
+  document.getElementById('de-row-num').value = '';
+  document.getElementById('md-del-btn').style.display = 'none';
+  document.getElementById('dl-submit-btn').textContent = 'שמור';
+  document.getElementById('d-num').value='';
+  document.getElementById('d-num-err').style.display='none';
+  document.getElementById('d-ti').value='';
+  document.getElementById('d-cat-id').value = S.activeCatId || '';
+  document.getElementById('d-pr').value='0';
+  document.getElementById('d-pr-sale').value='0';
+  document.getElementById('d-ds-editor').innerHTML='';
+  document.getElementById('d-ac').checked=true;
+  document.getElementById('do-selected-id').value='';
+  document.getElementById('do-selected-display').style.display='none';
+  document.getElementById('do-inv-wrap').style.display='none';
+  document.getElementById('dr-selected-id').value='';
+  document.getElementById('dr-selected-display').style.display='none';
+  document.getElementById('dr-inv-wrap').style.display='none';
+  // reset checkboxes
+  document.querySelectorAll('#do-inv-ms input[type=checkbox]').forEach(cb => cb.checked = cb.value==='כולל מזוודה');
+  document.querySelectorAll('#dr-inv-ms input[type=checkbox]').forEach(cb => cb.checked = cb.value==='כולל מזוודה');
+  document.getElementById('do-travel').checked=false;
+  document.getElementById('dr-travel').checked=false;
+  openM('m-dl');
+};
+
+window.checkDealNum = function() {
+  const num = +document.getElementById('d-num').value;
+  const rowNum = document.getElementById('de-row-num').value;
+  if(!num) { document.getElementById('d-num-err').style.display='none'; return; }
+  const exists = getDeals().some(d => +d['מספר_דיל']===num && String(d['מספר_שורה'])!==rowNum);
+  document.getElementById('d-num-err').style.display = exists ? 'block' : 'none';
+};
+
+window.editDl = function(rowNum) {
+  const d = getDeals().find(x => String(x['מספר_שורה']) === String(rowNum));
+  if(!d) return;
+  document.getElementById('md-t').textContent = 'ערוך דיל';
+  document.getElementById('de-row-num').value = rowNum;
+  document.getElementById('md-del-btn').style.display = 'inline-flex';
+  document.getElementById('dl-submit-btn').textContent = 'עדכן';
+  document.getElementById('d-num').value = d['מספר_דיל'] || '';
+  document.getElementById('d-num-err').style.display='none';
+  document.getElementById('d-ti').value = d['שם_הדיל'] || '';
+  document.getElementById('d-cat-id').value = d['מזהה_קטגורייה'] || '';
+  document.getElementById('d-pr').value = d['מחיר'] || 0;
+  document.getElementById('d-pr-sale').value = d['מחיר_מבצע'] || 0;
+  document.getElementById('d-ds-editor').innerHTML = d['תיאור_הדיל'] || '';
+  document.getElementById('d-ac').checked = d['דיל_פעיל_או_כבוי'] !== 'כבוי';
+
+  // Out flight
+  const outId = d['מזהה_טיסה_הלוך'];
+  document.getElementById('do-selected-id').value = outId || '';
+  if(outId) {
+    const outFl = findFlightByRowNum(outId);
+    const outDisp = document.getElementById('do-selected-display');
+    outDisp.textContent = outFl ? (outFl['כינוי_טיסה']||outFl['מספר_טיסה']||'טיסה') : `מזהה: ${outId}`;
+    outDisp.style.display = 'block';
+    document.getElementById('do-inv-wrap').style.display = 'block';
+  } else {
+    document.getElementById('do-selected-display').style.display='none';
+    document.getElementById('do-inv-wrap').style.display='none';
+  }
+  // Set out checkboxes
+  const outTypes = String(d['מלאי_מקושר_הלוך']||'').split(',').map(s=>s.trim());
+  document.querySelectorAll('#do-inv-ms input[type=checkbox]').forEach(cb => { cb.checked = outTypes.includes(cb.value); });
+  document.getElementById('do-travel').checked = d['מלאי_מקושר_נסיעות_פנים_הלוך'] === 'כן';
+
+  // Ret flight
+  const retId = d['מזהה_טיסה_חזור'];
+  document.getElementById('dr-selected-id').value = retId || '';
+  if(retId) {
+    const retFl = findFlightByRowNum(retId);
+    const retDisp = document.getElementById('dr-selected-display');
+    retDisp.textContent = retFl ? (retFl['כינוי_טיסה']||retFl['מספר_טיסה']||'טיסה') : `מזהה: ${retId}`;
+    retDisp.style.display = 'block';
+    document.getElementById('dr-inv-wrap').style.display = 'block';
+  } else {
+    document.getElementById('dr-selected-display').style.display='none';
+    document.getElementById('dr-inv-wrap').style.display='none';
+  }
+  const retTypes = String(d['מלאי_מקושר_חזור']||'').split(',').map(s=>s.trim());
+  document.querySelectorAll('#dr-inv-ms input[type=checkbox]').forEach(cb => { cb.checked = retTypes.includes(cb.value); });
+  document.getElementById('dr-travel').checked = d['מלאי_מקושר_נסיעות_פנים_חזור'] === 'כן';
+
+  openM('m-dl');
+};
+
+window.saveDl = async function() {
+  const ti = document.getElementById('d-ti').value.trim();
+  const num = +document.getElementById('d-num').value;
+  const catId = document.getElementById('d-cat-id').value;
+  if(!ti||!num||!catId) { bTst('נא למלא שם דיל, מספר וקטגוריה','err'); return; }
+
+  const rowNum = document.getElementById('de-row-num').value;
+  const numExists = getDeals().some(d=>+d['מספר_דיל']===num && String(d['מספר_שורה'])!==rowNum);
+  if(numExists) { bTst('קיים כבר דיל עם מספר זה','err'); return; }
+
+  const outId = document.getElementById('do-selected-id').value;
+  const retId = document.getElementById('dr-selected-id').value;
+  if(!outId && !retId) { bTst('יש לבחור לפחות טיסת הלוך או חזור','err'); return; }
+
+  const getChecked = (ms) => Array.from(document.querySelectorAll(`#${ms} input[type=checkbox]:checked`)).map(c=>c.value).join(',');
+
+  const isEdit = !!rowNum;
+  const payload = {
+    'תאריך_עדכון': nowStr(),
+    'מספר_דיל': num,
+    'שם_הדיל': ti,
+    'מזהה_קטגורייה': catId,
+    'תיאור_הדיל': document.getElementById('d-ds-editor').innerHTML,
+    'מחיר': document.getElementById('d-pr').value,
+    'מחיר_מבצע': document.getElementById('d-pr-sale').value,
+    'מזהה_טיסה_הלוך': outId,
+    'מלאי_מקושר_הלוך': getChecked('do-inv-ms'),
+    'מלאי_מקושר_נסיעות_פנים_הלוך': document.getElementById('do-travel').checked?'כן':'לא',
+    'מזהה_טיסה_חזור': retId,
+    'מלאי_מקושר_חזור': getChecked('dr-inv-ms'),
+    'מלאי_מקושר_נסיעות_פנים_חזור': document.getElementById('dr-travel').checked?'כן':'לא',
+    'דיל_פעיל_או_כבוי': document.getElementById('d-ac').checked?'פעיל':'כבוי'
+  };
+  if(isEdit) payload['מספר_שורה'] = rowNum;
+
+  const btn = document.getElementById('dl-submit-btn');
+  btn.disabled=true; btn.textContent='⏳ שולח...';
+  const url = isEdit ? WH.A3_dl_update : WH.A3_dl_add;
+  const ok = await submitWH(url, payload);
+
+  if(ok && !isEdit) {
+    // Update A0 deal order - סדר_דילים is a flat array
+    const a0 = buildA0();
+    const existingOrder = Array.isArray(a0['סדר_דילים']) ? a0['סדר_דילים'] : [];
+    existingOrder.push(num);
+    a0['סדר_דילים'] = existingOrder;
+    await submitWH(WH.A0_settings, a0);
+  }
+
+  btn.disabled=false; btn.textContent=isEdit?'עדכן':'שמור';
+  if(ok) { closeM('m-dl'); showCountdown(); }
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.delDlFromModal = async function() {
+  const rowNum = document.getElementById('de-row-num').value;
+  if(!rowNum) return;
+  if(!confirm('אתה בטוח שאתה רוצה למחוק לצמיתות את הדיל?')) return;
+  const ok = await submitWH(WH.A3_dl_del, {'מספר_שורה_באקסל': rowNum});
+  if(ok) { closeM('m-dl'); showCountdown(); }
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+window.dlExec = function(cmd,val){ document.getElementById('d-ds-editor').focus(); document.execCommand(cmd,false,val||null); };
+window.insertDlLink = function(){ const u=prompt('הכנס כתובת URL:'); if(u){document.getElementById('d-ds-editor').focus();document.execCommand('createLink',false,u);} };
+
+window.openDlFlPicker = function(dir) {
+  dlFlPickerDir = dir;
+  document.getElementById('m-dl-fl-picker-title').textContent = 'בחר טיסת ' + (dir==='out'?'הלוך':'חזור');
+  const body = document.getElementById('dl-fl-picker-body');
+  const dirHe = dir === 'out' ? 'הלוך' : 'חזור';
+  const catId = document.getElementById('d-cat-id').value || S.activeCatId;
+  const flights = getFlightsByCat(catId).filter(f=>f['כיוון']===dirHe);
+  if(!flights.length) {
+    body.innerHTML='<div style="text-align:center;padding:20px;color:#64748b;font-size:13px;">אין טיסות זמינות</div>';
+  } else {
+    body.innerHTML = sortFlightsByDate(flights).map(f=>`
+      <button class="btn bg" style="width:100%;justify-content:flex-start;margin-bottom:6px;" onclick="selectDlFlight('${f['מזהה_טיסה']}')">
+        ✈️ ${f['כינוי_טיסה']||f['מספר_טיסה']||'—'} &nbsp;<span style="color:#64748b;font-size:10px;">${f['תאריך_לועזי']||''} · ${f['שעת_המראה']||''}→${f['שעת_נחיתה']||''}</span>
+      </button>`).join('');
+  }
+  openM('m-dl-fl-picker');
+};
+
+window.selectDlFlight = function(rowNum) {
+  const f = findFlightByRowNum(rowNum);
+  if(!f) return;
+  const pre = dlFlPickerDir === 'out' ? 'do' : 'dr';
+  document.getElementById(pre+'-selected-id').value = rowNum;
+  const disp = document.getElementById(pre+'-selected-display');
+  disp.textContent = f['כינוי_טיסה']||f['מספר_טיסה']||'טיסה';
+  disp.style.display = 'block';
+  document.getElementById(pre+'-inv-wrap').style.display = 'block';
+  closeM('m-dl-fl-picker');
+  bTst('טיסה נבחרה ✓');
+};
+
+window.saveDlOrder = async function() {
+  const items = document.querySelectorAll('#dl-order-list .drag-item');
+  const nums = Array.from(items).map(i=>+i.dataset.dealNum);
+  // סדר_דילים in A0 is a flat array - replace it with the new order
+  const a0 = buildA0({'סדר_דילים': nums});
+  const ok = await submitWH(WH.A0_settings, a0);
+  if(ok) { closeM('m-dl-order'); showCountdown(); }
+  else bTst('שליחת הטופס נכשלה','err');
+};
+
+// ─────────────────────────────
+// DRAG & DROP
+// ─────────────────────────────
+function initDragList(listId, defaultZoneId) {
+  const list = document.getElementById(listId);
+  const zone = defaultZoneId ? document.getElementById(defaultZoneId) : null;
+  if(!list) return;
+  let dragged = null;
+
+  list.querySelectorAll('.drag-item').forEach(item => {
+    item.setAttribute('draggable', 'true');
+    item.addEventListener('dragstart', e => { dragged=item; setTimeout(()=>item.classList.add('dragging'),0); e.dataTransfer.effectAllowed='move'; });
+    item.addEventListener('dragend', () => { item.classList.remove('dragging'); list.querySelectorAll('.drag-item').forEach(i=>i.classList.remove('drag-over')); if(zone)zone.classList.remove('drag-active'); dragged=null; });
+    item.addEventListener('dragover', e => { e.preventDefault(); list.querySelectorAll('.drag-item').forEach(i=>i.classList.remove('drag-over')); item.classList.add('drag-over'); });
+    item.addEventListener('drop', e => { e.preventDefault(); if(dragged&&dragged!==item){ const r=item.getBoundingClientRect(); if(e.clientY<r.top+r.height/2) list.insertBefore(dragged,item); else list.insertBefore(dragged,item.nextSibling); } list.querySelectorAll('.drag-item').forEach(i=>i.classList.remove('drag-over')); });
+  });
+
+  if(zone) {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-active'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-active'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault(); zone.classList.remove('drag-active');
+      if(!dragged) return;
+      const id = dragged.dataset.catId || '';
+      const nm = dragged.querySelector('span:last-child')?.textContent || '';
+      zone.dataset.defaultId = id;
+      zone.innerHTML = `<span style="display:flex;align-items:center;gap:8px;"><strong>⭐ ברירת מחדל:</strong> ${nm} <button onclick="clearDefaultZone()" style="background:#fef2f2;border:1px solid #fecaca;border-radius:4px;padding:1px 6px;font-size:11px;cursor:pointer;color:#dc2626;font-weight:700;">✕</button></span>`;
+      zone.classList.add('has-item');
+    });
+  }
+}
+
+window.clearDefaultZone = function() {
+  const zone = document.getElementById('cat-default-zone');
+  if(!zone) return;
+  zone.dataset.defaultId = '';
+  zone.innerHTML = 'גרור קטגוריה לכאן...';
+  zone.classList.remove('has-item');
+};
+
+function populateDragLists() {
+  // cat order
+  const catList = document.getElementById('cat-order-list');
+  if(catList) {
+    const order = getCatOrder();
+    const cats = getCats();
+    let sorted = [];
+    for(const id of order) { if(id===0||id==='0') continue; const c=findCatById(id); if(c) sorted.push(c); }
+    for(const c of cats) { if(!sorted.find(x=>x['מזהה_קטגורייה']==c['מזהה_קטגורייה'])) sorted.push(c); }
+    catList.innerHTML = sorted.map(c=>`<div class="drag-item" data-cat-id="${c['מזהה_קטגורייה']}"><span class="drag-handle">⠿</span><span>${c['שם_קטגורייה']}</span></div>`).join('');
+  }
+  // deal order
+  const dlList = document.getElementById('dl-order-list');
+  if(dlList) {
+    const order = getDealOrder(S.activeCatId);
+    const deals = getDealsByCat(S.activeCatId);
+    let sorted = [];
+    for(const num of order) { const d=deals.find(x=>String(x['מספר_דיל'])===String(num)); if(d) sorted.push(d); }
+    for(const d of deals) { if(!sorted.find(x=>x['מספר_דיל']==d['מספר_דיל'])) sorted.push(d); }
+    dlList.innerHTML = sorted.map(d=>`<div class="drag-item" data-deal-num="${d['מספר_דיל']}"><span class="drag-handle">⠿</span><span>דיל מספר ${d['מספר_דיל']} – ${d['שם_הדיל']}</span></div>`).join('');
+  }
+}
+
+// ─────────────────────────────
+// MODAL
+// ─────────────────────────────
+window.openM = function(id) {
+  document.getElementById(id).classList.add('on');
+  if(id==='m-camp-select') populateCampSelect();
+  if(id==='m-maintenance') loadMaintenanceDefaults();
+  if(id==='m-hold') populateHoldFlightSelects();
+  if(id==='m-cat-order') { populateDragLists(); setTimeout(()=>initDragList('cat-order-list','cat-default-zone'),50); }
+  if(id==='m-dl-order') { populateDragLists(); setTimeout(()=>initDragList('dl-order-list',null),50); }
+};
+window.closeM = function(id){ document.getElementById(id).classList.remove('on'); };
+
+// ─────────────────────────────
+// WEBHOOK SUBMIT
+// ─────────────────────────────
+async function submitWH(url, payload, retries=2) {
+  for(let i=0; i<=retries; i++) {
+    try {
+      const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+      if(res.ok) return true;
+    } catch(e) {}
+    if(i<retries) await new Promise(r=>setTimeout(r,1500));
+  }
+  return false;
+}
+
+// ─────────────────────────────
+// COUNTDOWN
+// ─────────────────────────────
+function showCountdown() {
+  const bubble = document.getElementById('countdown-bubble');
+  const overlay = document.getElementById('countdown-overlay');
+  const numEl = document.getElementById('countdown-num');
+  bubble.classList.add('on'); overlay.classList.add('on');
+  let n=5; numEl.textContent=n;
+  const iv = setInterval(()=>{ n--; numEl.textContent=n; if(n<=0){clearInterval(iv); location.reload();} }, 1000);
+}
+
+// ─────────────────────────────
+// TOAST
+// ─────────────────────────────
+window.bTst = function(msg, type='ok') {
+  const c = document.getElementById('toasts');
+  const d = document.createElement('div');
+  d.className = `toast t-${type==='ok'?'ok':type==='err'?'err':'info'}`;
+  d.textContent = msg;
+  c.appendChild(d);
+  setTimeout(()=>d.remove(), 3500);
+};
+
+// ─────────────────────────────
+// START
+// ─────────────────────────────
+init();
+
+})();
+</script>
+</body>
+</html>

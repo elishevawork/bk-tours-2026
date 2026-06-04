@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>בכבוד טורס - פרטי נוסעים ותשלום</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap');
+        :root {
+            --header-height: 60px;
+            --primary: #ff681a;
+            --primary-hover: #e65a15;
+            --dark-blue: #252941;
+            --dark-blue-light: #3d4a7a;
+            --bg-gray: #f3f4f6;
+            --radius-small: 4px;
+        }
+        body {
+            margin: 0 !important;
+            padding-top: var(--header-height) !important;
+            background-color: var(--bg-gray);
+            font-family: 'Assistant', sans-serif !important;
+            overflow-x: hidden;
+        }
+        .site-custom-header {
+            position: fixed; top: 0; left: 0; right: 0;
+            height: var(--header-height);
+            background-color: var(--dark-blue);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; z-index: 2000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-links { display: flex; gap: 20px; color: white; font-size: 14px; font-weight: 700; }
+        .header-links a:hover { color: var(--primary); }
+
+        #flight-widget-root {
+            direction: rtl !important; text-align: right !important;
+            display: none; min-height: calc(100vh - var(--header-height)) !important;
+            width: 100% !important;
+        }
+        #flight-widget-root.show { display: flex !important; }
+
+        #shopping-cart-sidebar {
+            position: fixed !important; top: var(--header-height) !important; right: 0 !important;
+            width: 280px !important; height: calc(100vh - var(--header-height)) !important;
+            background: #ffffff !important; border-left: 1px solid #e5e7eb !important;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.08) !important; z-index: 900 !important;
+            display: flex !important; flex-direction: column !important;
+            transition: transform 0.3s ease-in-out;
+        }
+        @media (max-width: 1024px) {
+            #shopping-cart-sidebar {
+                width: 100% !important; height: auto !important; max-height: 70vh !important;
+                top: auto !important; bottom: 0 !important; left: 0 !important;
+                border-left: none !important; border-top: 3px solid var(--primary) !important;
+                border-radius: 20px 20px 0 0;
+                transform: translateY(calc(100% - 55px));
+            }
+            #shopping-cart-sidebar.is-open { transform: translateY(0); }
+            #flight-main-content { margin-right: 0 !important; padding-bottom: 80px !important; }
+            .cart-header-box { cursor: pointer; justify-content: space-between !important; padding: 15px 20px !important; }
+        }
+        .cart-header-box {
+            background-color: #e5e7eb !important; padding: 15px !important;
+            color: var(--dark-blue); display: flex; align-items: center; gap: 8px; font-weight: bold;
+        }
+        .cart-arrow-icon { display: none; transition: transform 0.3s; }
+        @media (max-width: 1024px) {
+            .cart-arrow-icon { display: block !important; }
+            #shopping-cart-sidebar.is-open .cart-arrow-icon { transform: rotate(180deg); }
+        }
+        .cart-total-box {
+            background-color: var(--dark-blue); padding: 15px; color: white;
+            display: flex; justify-content: space-between; align-items: center; margin-top: auto;
+        }
+        #flight-main-content {
+            flex: 1 !important; margin-right: 280px !important; padding: 10px !important;
+            display: flex !important; flex-direction: column !important; gap: 15px !important;
+            background-color: var(--bg-gray);
+        }
+        .white-container {
+            background: #ffffff !important; border-radius: var(--radius-small) !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03) !important; border: 1px solid #e2e8f0 !important;
+            padding: 20px;
+        }
+        .wizz-stepper {
+            display: flex; align-items: center; justify-content: space-between; padding: 12px 30px;
+            background: white; border-radius: 4px; border: 1px solid #e2e8f0;
+        }
+        .wizz-step { display: flex; align-items: center; gap: 8px; color: #94a3b8; font-size: 13px; }
+        .wizz-step.active { color: var(--dark-blue); font-weight: 700; }
+
+        /* Flight summary */
+        .flight-summary-bar { background: white; border: 1px solid #e2e8f0; border-radius: 4px; overflow: hidden; }
+        .flight-summary-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 20px; cursor: pointer;
+            background: #f8fafc; color: #334155; border-bottom: 1px solid transparent;
+        }
+        .flight-summary-bar.open .flight-summary-header { border-bottom-color: #e2e8f0; }
+        .flight-summary-content { display: none; padding: 16px; }
+        .flight-summary-content.show { display: block; }
+        .summary-arrow { transition: transform 0.3s; }
+        .flight-summary-bar.open .summary-arrow { transform: rotate(180deg); }
+
+        .form-label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 14px; color: #334155; }
+        .form-input {
+            width: 100%; padding: 10px; border: 1px solid #e5e7eb;
+            border-radius: 6px; font-family: inherit; box-sizing: border-box;
+            background: #fff; transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .form-input::placeholder { color: #cbd5e1; }
+        .form-input:focus {
+            outline: none; border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255,104,26,0.12);
+        }
+
+        .luggage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+        .luggage-option {
+            border: 2px solid #e2e8f0; border-radius: 8px; padding: 15px 10px; cursor: pointer;
+            transition: all 0.2s; display: flex; flex-direction: column; align-items: center;
+            text-align: center; min-height: 130px;
+        }
+        .luggage-option:hover { border-color: #cbd5e1; }
+        .luggage-option.selected { border-color: var(--primary); background-color: #fff7ed; }
+        .luggage-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+        .luggage-desc { font-size: 10px; color: #64748b; line-height: 1.3; }
+
+        .direction-section { border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; background: #fafafa; }
+        .direction-header {
+            display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px;
+            margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;
+        }
+
+        #signature-pad { border: 2px dashed #cbd5e1; background: #f8fafc; cursor: crosshair; border-radius: 4px; }
+
+        .payment-method-card {
+            border: 2px solid #e2e8f0; border-radius: 12px; padding: 20px; cursor: pointer;
+            transition: all 0.2s; text-align: center; position: relative;
+        }
+        .payment-method-card:hover { border-color: #cbd5e1; }
+        .payment-method-card.active { border-color: var(--primary); background-color: #fff7ed; transform: scale(1.02); }
+        .payment-highlight {
+            border: 3px solid var(--primary) !important;
+            background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%) !important;
+            box-shadow: 0 8px 25px rgba(255,104,26,0.15) !important;
+        }
+        .payment-badge {
+            position: absolute; top: -10px; right: 10px;
+            background: var(--primary); color: white; padding: 4px 12px;
+            border-radius: 20px; font-size: 11px; font-weight: 700;
+        }
+        .payment-details-box {
+            background: #f1f5f9; border: 1px solid #cbd5e1; padding: 15px;
+            border-radius: 6px; margin-top: 15px; font-size: 12px;
+        }
+        .address-input-group { margin-bottom: 15px; }
+
+        .hidden-step { display: none; }
+        .btn-primary {
+            background: var(--primary); color: white; font-weight: 700;
+            padding: 12px 30px; border-radius: 4px; transition: opacity 0.2s;
+            border: none; cursor: pointer;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+
+        .phone-row { display: flex; gap: 10px; margin-bottom: 10px; }
+        .remove-phone-btn {
+            background: #ef4444; color: white; padding: 8px 12px;
+            border-radius: 4px; font-size: 12px; cursor: pointer; border: none;
+        }
+        .no-passport-notice {
+            background: #fef3c7; border: 1px solid #fbbf24; padding: 12px;
+            border-radius: 6px; font-size: 12px; line-height: 1.5; margin-top: 10px;
+        }
+        .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+
+        /* Loading */
+        #loading-overlay {
+            display: flex; align-items: center; justify-content: center;
+            min-height: calc(100vh - 60px); width: 100%;
+        }
+        .recycle-spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Maintenance */
+        #maintenance-container { display: none; padding: 40px 20px; min-height: calc(100vh - 60px); }
+        .maintenance-box {
+            max-width: 600px; margin: 0 auto; background: white; border-radius: 12px;
+            padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 768px) {
+            #flight-main-content { margin-right: 0 !important; }
+            .luggage-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        }
+        @media (max-width: 480px) {
+            .site-custom-header { padding: 0 12px !important; }
+            .header-links { gap: 10px !important; font-size: 12px !important; }
+            .wizz-step:not(.active) { display: none !important; }
+            .wizz-stepper { padding: 10px 12px !important; }
+        }
+
+        /* ── item 1: comprehensive mobile polish ── */
+        @media (max-width: 640px) {
+            #flight-main-content { padding: 8px !important; gap: 12px !important; }
+            .white-container { padding: 14px !important; }
+            .passenger-card-body { padding: 14px !important; }
+            .passenger-card-header { padding: 13px 14px !important; }
+            .flight-summary-header { padding: 12px 14px !important; }
+            .flight-summary-content { padding: 12px !important; }
+            /* Make every primary button full-width and comfortable to tap */
+            .btn-next-big { width: 100% !important; min-width: 0 !important; padding: 0 16px !important; }
+            .btn-passenger-next { width: 100% !important; }
+            .passenger-card-body .flex.justify-end { justify-content: stretch !important; }
+            /* Luggage cards: keep 3 across but shrink so they don't overflow */
+            .luggage-new-grid { gap: 5px !important; }
+            .luggage-new-card { padding: 10px 4px 8px !important; min-height: 132px !important; }
+            .luggage-new-card img { width: 32px !important; height: 32px !important; }
+            .luggage-card-title { font-size: 11px !important; }
+            .luggage-card-spec { font-size: 9px !important; }
+            .luggage-add-btn, .luggage-included { font-size: 10px !important; padding: 5px 4px !important; }
+            /* Passport method buttons stack cleanly */
+            .passport-method-btn { font-size: 12px !important; padding: 9px 6px !important; }
+            /* Payment notice + button stack, both full width */
+            #final-submit-btn { width: 100% !important; }
+            .payment-method-card { padding: 16px !important; }
+        }
+        @media (max-width: 380px) {
+            .luggage-new-card { min-height: 124px !important; }
+            .luggage-card-title { font-size: 10px !important; }
+        }
+
+        /* ── Accordion passenger cards ── */
+        .passenger-card {
+            background: #ffffff; border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); overflow: hidden;
+        }
+        .passenger-card.completed { border-color: #86efac; }
+        .passenger-card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; cursor: pointer; background: #f8fafc;
+            transition: background 0.2s; user-select: none;
+        }
+        .passenger-card.open > .passenger-card-header {
+            background: var(--dark-blue); color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        .passenger-card-body { padding: 20px; }
+        .passenger-number-badge {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: var(--primary); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 13px; flex-shrink: 0;
+        }
+        .passenger-card.open .passenger-number-badge { background: white; color: var(--primary); }
+        .passenger-chevron { transition: transform 0.25s; flex-shrink: 0; }
+        .passenger-card.open .passenger-chevron { transform: rotate(180deg); }
+
+        /* ── Passport method buttons ── */
+        .passport-method-btn {
+            flex: 1; padding: 10px 8px; border: 2px solid #e2e8f0; border-radius: 8px;
+            background: white; cursor: pointer; font-family: inherit; font-size: 13px;
+            font-weight: bold; text-align: center; transition: all 0.2s; line-height: 1.4;
+        }
+        /* item 6: neither passport button fills with color on hover */
+        .passport-method-btn:hover { background: white; }
+        .passport-method-btn.active {
+            border-color: var(--primary); background: #fff7ed; color: var(--primary);
+        }
+        .passport-method-btn.active:hover { background: #fff7ed; }
+        .passport-recommended {
+            display: inline-block; background: #16a34a; color: white;
+            font-size: 10px; padding: 1px 6px; border-radius: 10px; margin-right: 4px; vertical-align: middle;
+        }
+
+        /* ── New luggage cards ── */
+        .luggage-new-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 12px; }
+        @media (max-width: 600px) { .luggage-new-grid { grid-template-columns: repeat(3,1fr); gap: 6px; } }
+        .luggage-new-card {
+            border: 2px solid #e2e8f0; border-radius: 8px; padding: 12px 8px 10px;
+            background: white; text-align: center; position: relative;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 150px;
+        }
+        .luggage-new-card.forced-on { border-color: #86efac; background: #f0fdf4; }
+        .luggage-new-card img { width: 40px; height: 40px; object-fit: contain; margin-bottom: 6px; }
+        .luggage-card-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+        .luggage-card-spec { font-size: 10px; color: #64748b; line-height: 1.35; margin-bottom: 6px; }
+        .luggage-add-btn {
+            margin-top: auto; padding: 5px 8px; border-radius: 4px;
+            font-family: inherit; font-size: 11px; font-weight: bold; cursor: pointer;
+            width: 100%; transition: all 0.15s; border: none;
+        }
+        .luggage-add-btn.btn-on { background: var(--primary); color: white; }
+        .luggage-add-btn.btn-off { background: white; color: var(--primary); border: 1.5px solid var(--primary) !important; }
+        .luggage-add-btn.btn-locked { background: #f1f5f9; color: #94a3b8; cursor: default; }
+        .luggage-add-btn.btn-remove { background: #fef2f2; color: #dc2626; border: 1.5px solid #fca5a5 !important; }
+        .luggage-add-btn.btn-remove:hover { background: #fee2e2; }
+        .luggage-included {
+            margin-top: auto; display: flex; align-items: center; justify-content: center;
+            gap: 4px; font-size: 11px; font-weight: 700; color: #16a34a;
+            padding: 5px 8px; width: 100%;
+        }
+        .luggage-remove-x {
+            position: absolute; top: 5px; left: 5px;
+            background: #fee2e2; color: #ef4444; border: none; border-radius: 50%;
+            width: 20px; height: 20px; cursor: pointer; font-size: 11px; line-height: 1;
+            display: flex; align-items: center; justify-content: center; padding: 0;
+            font-weight: bold;
+        }
+
+        /* ── "הבא" big styled button (like page 2) ── */
+        .btn-next-big {
+            background: var(--primary); color: white; font-weight: 700;
+            padding: 0 32px; height: 50px; border-radius: 4px; border: none;
+            cursor: pointer; font-size: 16px; font-family: inherit;
+            transition: background-color 0.2s; min-width: 140px;
+            box-shadow: 0 2px 8px rgba(255,104,26,0.25);
+        }
+        .btn-next-big:hover { background-color: var(--dark-blue); }
+        .btn-next-big:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+        .btn-next-big:disabled:hover { background: var(--primary); }
+        .btn-passenger-next {
+            background: var(--primary); color: white; font-weight: 700;
+            padding: 10px 28px; border-radius: 4px; border: none;
+            cursor: pointer; font-size: 14px; font-family: inherit;
+            transition: background-color 0.2s; min-height: 42px;
+        }
+        .btn-passenger-next:hover { background-color: var(--dark-blue); }
+
+        /* ── Processing overlay ── */
+        #processing-overlay {
+            position: fixed; inset: 0; background: rgba(255,255,255,0.92);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; gap: 16px;
+        }
+
+        /* ── Cannot-remove modal ── */
+        .luggage-modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center; z-index: 9998;
+        }
+        .luggage-modal-box {
+            background: white; border-radius: 12px; padding: 32px 28px;
+            max-width: 380px; width: 90%; text-align: center;
+            direction: rtl; font-family: 'Assistant', sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-custom-header">
+    <a href="https://bk-tours.com/" target="_blank" class="flex items-center">
+        <img src="https://bk-tours.com/wp-content/uploads/2025/05/ללא-שם-300-x-100-פיקסל-1.png" alt="לוגו בכבוד טורס" class="h-10 w-auto object-contain" style="max-width:180px;">
+    </a>
+    <nav class="header-links">
+        <a href="https://bk-tours.com/%D7%90%D7%96%D7%95%D7%A8-%D7%90%D7%99%D7%A9%D7%99/">אזור אישי</a>
+        <a href="https://bk-tours.com/contact/" target="_blank">צור קשר</a>
+    </nav>
+</header>
+
+<!-- Loading -->
+<div id="loading-overlay" style="flex-direction:column;gap:16px;">
+    <svg class="recycle-spinner" style="width:48px;height:48px;" viewBox="0 0 24 24" fill="none" stroke="#ff681a" stroke-width="3">
+        <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/>
+    </svg>
+    <div id="load-status" style="font-size:13px;color:#64748b;font-family:'Assistant',sans-serif;text-align:center;max-width:320px;line-height:1.6;"></div>
+</div>
+
+<!-- Maintenance -->
+<div id="maintenance-container">
+    <div class="maintenance-box">
+        <div id="maintenance-message"></div>
+    </div>
+</div>
+
+<!-- Main Widget -->
+<div id="flight-widget-root">
+    <aside id="shopping-cart-sidebar">
+        <div class="cart-header-box" onclick="toggleMobileCart()">
+            <div class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" style="color:var(--primary)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span>ההזמנה שלך</span>
+            </div>
+            <svg class="cart-arrow-icon h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 15l7-7 7 7"/>
+            </svg>
+        </div>
+        <div id="cart-content" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <div id="cart-items-list" class="space-y-2"></div>
+        </div>
+        <div class="cart-total-box">
+            <span class="text-xs font-bold uppercase">סה"כ לתשלום:</span>
+            <span id="cart-total-price" class="text-xl font-bold">$ 0.00</span>
+        </div>
+    </aside>
+
+    <main id="flight-main-content">
+
+        <!-- Stepper -->
+        <div class="wizz-stepper">
+            <div class="wizz-step">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                <span>טיסות ></span>
+            </div>
+            <div id="step-nav-passengers" class="wizz-step active">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="7" width="12" height="13" rx="1"/><path d="M9 7V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3"/></svg>
+                <span>נוסעים ומטען ></span>
+            </div>
+            <div id="step-nav-payment" class="wizz-step">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="M2 10h20"/></svg>
+                <span>תשלום</span>
+            </div>
+        </div>
+
+        <!-- Collapsible flight summary -->
+        <div class="flight-summary-bar" id="flight-summary-bar">
+            <div class="flight-summary-header" onclick="toggleFlightSummary()">
+                <div class="flex items-center gap-3">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                    </svg>
+                    <span id="flight-summary-label" class="font-bold text-sm">לחץ כאן לפרטי הטיסות</span>
+                </div>
+                <svg class="summary-arrow h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </div>
+            <div class="flight-summary-content" id="flight-summary-content"></div>
+        </div>
+
+        <!-- Step 1: Unified accordion (flights details → passengers → buyer → signature) -->
+        <section id="step-passengers" class="flex flex-col gap-4">
+            <div id="passenger-forms-container" class="space-y-4"></div>
+        </section>
+
+        <!-- Step 2: Payment -->
+        <section id="step-payment" class="flex flex-col gap-6 hidden-step">
+
+            <!-- Payment method -->
+            <div class="white-container">
+                <h2 class="text-xl font-bold mb-6" style="color:var(--dark-blue)">בחר את שיטת התשלום המועדפת עליך</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <!-- Credit card -->
+                    <div id="pay-card" class="payment-method-card payment-highlight" onclick="selectPayment('card')">
+                        <div class="payment-badge">מומלץ</div>
+                        <div class="mb-3">
+                            <svg class="w-12 h-12 mx-auto mb-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                            <div class="text-lg font-bold mb-1">בכרטיס אשראי</div>
+                            <div class="text-sm font-bold mb-3" style="color:#16a34a;">עד 3 תשלומים ללא ריבית!</div>
+                        </div>
+                        <div class="payment-details-box text-right">
+                            <p class="text-xs text-gray-600" id="card-rate-text"></p>
+                        </div>
+                        <div class="mt-4 text-right" onclick="event.stopPropagation()">
+                            <label class="checkbox-label mb-2">
+                                <input type="radio" name="pay-now-choice" value="now" checked onchange="setPayNowChoice('now')">
+                                <span class="font-bold">לתשלום עכשיו</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="radio" name="pay-now-choice" value="rep" onchange="setPayNowChoice('rep')">
+                                <span class="font-bold">נציג יחזור אליי לתשלום טלפוני</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Cash / bank transfer (no icon) -->
+                    <div id="pay-cash" class="payment-method-card" onclick="selectPayment('cash')">
+                        <div class="mb-3">
+                            <div class="text-lg font-bold mb-1">תשלום במזומן / העברה בנקאית</div>
+                            <div class="text-sm font-bold mb-3" style="color:#16a34a;">ניתן לשלם בדולרים!</div>
+                        </div>
+                        <div id="cash-details" class="hidden payment-details-box text-right space-y-3">
+                            <p class="text-xs font-bold mb-2">היכן ניתן לפגוש אותך? (אופציונלי, עד 2 כתובות)</p>
+                            <div id="cash-addresses"></div>
+                            <button onclick="event.stopPropagation();addAddress()" class="text-xs font-bold hover:underline" style="color:var(--primary)">+ הוסף כתובת נוספת</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Button on the LEFT, notice to its RIGHT, box sized to its content (item 8/10/21) -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mt-8">
+                    <div class="bg-white p-3 rounded shadow-sm border border-gray-100" style="max-width:max-content;">
+                        <p class="text-[12px] text-gray-600 m-0"><strong>חשוב לדעת:</strong> כל הזמנה באתר עוברת בדיקה ע"י סוכן נסיעות מקצועי טרם האישור הסופי!</p>
+                    </div>
+                    <button id="final-submit-btn" class="btn-next-big" onclick="submitOrder()">המשך לתשלום מאובטח</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+// ─────────────── FIREBASE URLs ───────────────
+const FB = {
+    A0A0:      'https://nachman-f0d8e-default-rtdb.firebaseio.com/nachman.json',
+    A0A0_WRITE:'https://nachman-f0d8e-default-rtdb.firebaseio.com/nachman.json?auth=kylIh5XC7GEqW2bRmpQUPbxoUnhpgraV3KLk0a5G',
+    A1A1:      'https://a1a1-afbf2-default-rtdb.firebaseio.com/.json',
+    A2A2:      'https://a2a2-4dec9-default-rtdb.firebaseio.com/.json',
+    A3A3:      'https://a3a3-2b272-default-rtdb.firebaseio.com/.json',
+    A4A4:      'https://a4a4-40e59-default-rtdb.firebaseio.com/.json',
+    A5A5:      'https://a5a5-baeba-default-rtdb.firebaseio.com/.json',
+    A6A6:      'https://a6a6-276c0-default-rtdb.firebaseio.com/.json',
+};
+
+// ─── Webhooks ───
+const HOOK = {
+    SUBMIT_ID:   'https://hook.eu2.make.com/xpt4hl54plmgsyw2b41qse1opov3scrz', // first: send generated submission id
+    FULL_FORM:   'https://hook.eu2.make.com/cv9dgaxgtyokmmpcbk920a4y1val2qi6', // second: all form fields
+    PAY:         'https://hook.eu2.make.com/xd8lipbqxcf865x39huaivu8zktv1pq9', // item 7: payment REDIRECT (all cases)
+    // NOTE: 9l9zo... is reserved for the "בקש הצעת מחיר" quote page, not used here.
+};
+
+const REDIRECT_SEARCH = 'https://bk-tours.com/%D7%97%D7%99%D7%A4%D7%95%D7%A9-%D7%98%D7%99%D7%A1%D7%94/';
+
+// ─────────────── STATE ───────────────
+const STATE = {
+    adults: 1, children: 0, totalPassengers: 1,
+    basePrice: 0,
+    campaign: '', product: '',
+    passengers: [],
+    airlines: [],
+    selectedFlights: [],
+    selectedDeal: null,
+    isDeal: false, isOW: false, isRT: false,
+
+    noPassportFee: 30,
+    trolleyFee: 65,
+    luggageRefund: 40,
+    internalTravelFee: 100,
+    outTravelOk: false,
+    retTravelOk: false,
+
+    // Per-flight luggage constraints (computed after data load)
+    outLuggage: null,
+    retLuggage: null,
+
+    // Cart parity fares (mirror page 2)
+    outFare: null,   // { bp, sp, penalty }
+    retFare: null,   // { bp, sp, penalty }
+    dealFare: null,  // { price }
+    dealNum: '',
+
+    category: null,
+    shekelRate: 0,        // תעריף_שקל_לדולר from category
+    submissionId: '',     // hidden unique id
+
+    // Accordion sections beyond passengers
+    buyerOpen: false, buyerCompleted: false,
+    sigOpen: false, sigCompleted: false,
+    signatureData: '',    // dataURL of signature
+
+    // Buyer ("עם מי הכבוד") — persisted so accordion re-render keeps values
+    buyer: { fname: '', lname: '', id: '', email: '' },
+    phones: [{ num: '', note: '' }],        // regular; max 2 (item 15)
+    intlPhones: [],                          // intl; max 2 (item 15)
+
+    paymentMethod: null,                     // 'card' | 'cash'
+    payNowChoice: 'now',                     // 'now' | 'rep'
+    addresses: [],                           // cash/transfer meeting places; max 2, optional
+
+    // Forensic consent (collected silently, no location popup)
+    consent: null,
+};
+
+// ─────────────── HELPERS ───────────────
+async function fetchJSON(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('fetch error');
+    return r.json();
+}
+
+function flatFB(data, key) {
+    // Firebase can return either an array OR an object with numeric keys — handle both
+    const arr = Array.isArray(data)
+        ? data
+        : (data && typeof data === 'object' ? Object.values(data) : []);
+    return arr.flatMap(o => {
+        if (!o || !o[key]) return [];
+        const v = o[key];
+        return Array.isArray(v) ? v : Object.values(v);
+    });
+}
+
+function isPromoFlight(f) { return f['מחיר_מבצע'] && +f['מחיר_מבצע'] !== 0; }
+function basePriceFlight(f) { return isPromoFlight(f) ? +f['מחיר_מבצע'] : +f['מחיר_בסיס']; }
+
+function showOops(msg) {
+    document.getElementById('loading-overlay').style.display = 'none';
+    document.getElementById('flight-widget-root').style.display = 'none';
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 60px);width:100%;direction:rtl;';
+    wrap.innerHTML = `<div style="background:white;border-radius:16px;padding:48px 40px;box-shadow:0 8px 30px rgba(0,0,0,0.12);border:1px solid #e2e8f0;max-width:480px;text-align:center;font-family:'Assistant',sans-serif;">
+        <div style="font-size:56px;margin-bottom:12px;">😕</div>
+        <h2 style="font-size:26px;font-weight:bold;color:var(--dark-blue);margin-bottom:12px;">אופס...</h2>
+        <p style="font-size:16px;color:#334155;margin-bottom:8px;line-height:1.6;">${msg}</p>
+        <p style="font-size:13px;color:#94a3b8;margin-bottom:24px;">מעבירים אותך לעמוד החיפוש מחדש...</p>
+        <svg class="recycle-spinner" style="width:32px;height:32px;margin:0 auto;display:block;" viewBox="0 0 24 24" fill="none" stroke="#ff681a" stroke-width="3">
+            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/>
+        </svg>
+    </div>`;
+    document.body.appendChild(wrap);
+    setTimeout(() => { window.location.href = REDIRECT_SEARCH; }, 3500);
+}
+
+// ─────────────── INIT ───────────────
+async function init() {
+    try { await _init(); }
+    catch(e) {
+        console.error('[page3] uncaught error:', e);
+        showOops('שגיאה בלתי צפויה בטעינת הדף. נא לנסות שוב.');
+    }
+}
+
+async function _init() {
+    const p = new URLSearchParams(window.location.search);
+    const adults   = Math.max(0, parseInt(p.get('Adults'))   || 1);
+    const children = Math.max(0, parseInt(p.get('children')) || 0);
+    const babies   = Math.max(0, parseInt(p.get('baby'))     || 0);
+    const product  = p.get('flight') || p.get('product') || '';
+    const priceStr = p.get('price') || p.get('מחיר') || '';
+    const campaign = p.get('Campaign') || p.get('campaign') || '';
+    console.log('[page3] params:', { adults, children, babies, product, priceStr, campaign });
+
+    STATE.adults = adults;
+    STATE.children = children;
+    STATE.totalPassengers = adults + children;
+    STATE.product = product;
+    STATE.campaign = campaign;
+
+    // ── Baby in URL = URL tampering ──
+    if (babies > 0) {
+        showOops('נראה שהקישור שונה — הזמנות עם תינוקות מתבצעות ישירות מול נציג.');
+        return;
+    }
+
+    // ── Basic params check ──
+    if (!product || !priceStr || STATE.totalPassengers < 1) {
+        showOops('הפרמטרים חסרים או שגויים — נא לחפש טיסה מחדש.');
+        return;
+    }
+    const priceFromURL = parseFloat(priceStr);
+    if (isNaN(priceFromURL) || priceFromURL < 0) {
+        showOops('הפרמטרים חסרים או שגויים — נא לחפש טיסה מחדש.');
+        return;
+    }
+
+    // ── Fetch EVERYTHING in parallel (speed fix — was 4 sequential round-trips) ──
+    // Required sources (A2..A5) reject the page on failure; optional ones (A0/A1/A6) degrade gracefully.
+    let a0raw = null, a2, a3, a4, a5, a1 = null, a6raw = null;
+    try {
+        [a0raw, a2, a3, a4, a5, a1, a6raw] = await Promise.all([
+            fetchJSON(FB.A0A0).catch(() => null),
+            fetchJSON(FB.A2A2),
+            fetchJSON(FB.A3A3),
+            fetchJSON(FB.A4A4),
+            fetchJSON(FB.A5A5),
+            fetchJSON(FB.A1A1).catch(() => null),
+            fetchJSON(FB.A6A6).catch(() => null),
+        ]);
+    } catch(e) {
+        showOops('שגיאה בטעינת הנתונים — נא לנסות שוב.');
+        return;
+    }
+
+    // ── Maintenance check (uses already-fetched A0A0) ──
+    try {
+        const a0 = Array.isArray(a0raw) ? a0raw[0] : a0raw;
+        const mo = a0?.['כיבוי_האתר'];
+        if (mo && mo['מצב_פעיל_או_תחזוקה'] === 'תחזוקה') {
+            document.getElementById('loading-overlay').style.display = 'none';
+            document.getElementById('maintenance-message').innerHTML = mo['הודעת_תחזוקה'] || '';
+            document.getElementById('maintenance-container').style.display = 'block';
+            return;
+        }
+        const rate = +(a0?.['שער_מטבע'] || 0);
+        if (rate > 0) {
+            const el = document.getElementById('exchange-rate-card');
+            if (el) el.innerHTML = `<strong>שער המרה:</strong> ${rate.toFixed(2)} ₪ לדולר`;
+        }
+    } catch(e) { /* continue if check fails */ }
+
+    const allCategories = [...flatFB(a4, 'קטגוריות'), ...flatFB(a1, 'קטגוריות')];
+    const allFlights    = [...flatFB(a2, 'טיסות'),    ...flatFB(a1, 'טיסות')];
+    const allDeals      = [...flatFB(a3, 'דילים'),    ...flatFB(a1, 'דילים')];
+    STATE.airlines      = [...flatFB(a5, 'הגדרות_כלליות'), ...flatFB(a1, 'הגדרות_כלליות')];
+    console.log('[page3] loaded — categories:', allCategories.length, 'flights:', allFlights.length, 'deals:', allDeals.length);
+
+    // ── Parse product ──
+    // Filter out literal "undefined" parts (can happen if page 2 had a missing flight ID)
+    const productParts = product.split(/[-,]/).map(s => s.trim()).filter(s => s && s !== 'undefined');
+    const isMultiFlight = productParts.length === 2;
+    console.log('[page3] productParts:', productParts, 'allDeals count:', allDeals.length, 'allFlights count:', allFlights.length);
+    // A product is a deal if it's a single ID matching a deal number
+    const matchedDeal = !isMultiFlight
+        ? allDeals.find(d => String(d['מספר_דיל']) === productParts[0])
+        : null;
+    const isDeal = !!matchedDeal;
+    console.log('[page3] isDeal:', isDeal, 'matchedDeal:', matchedDeal ? matchedDeal['מספר_דיל'] : 'none');
+
+    let cat = null;
+    let expectedPrice = 0;
+    let outFlight = null, retFlight = null;
+
+    if (isDeal) {
+        const deal = matchedDeal;
+        if (deal['דיל_פעיל_או_כבוי'] !== 'פעיל') {
+            showOops('אופס — הדיל שבחרת כבר לא פעיל. ייתכן שהמחיר השתנה.');
+            return;
+        }
+        const hasPromo = deal['מחיר_מבצע'] && +deal['מחיר_מבצע'] !== 0;
+        const dealPrice = hasPromo ? +deal['מחיר_מבצע'] : +deal['מחיר'] || 0;
+        expectedPrice = dealPrice * STATE.totalPassengers;
+
+        cat = allCategories.find(c => c['מזהה_קטגורייה'] === deal['מזהה_קטגורייה']);
+        // Match Page 2: look up by מזהה_טיסה first, then fall back to מספר_שורה
+        const findDealFlight = (idVal) => {
+            if (!idVal) return null;
+            const id = String(idVal);
+            return allFlights.find(f => String(f['מזהה_טיסה']) === id)
+                || allFlights.find(f => String(f['מספר_שורה']) === id)
+                || null;
+        };
+        outFlight = findDealFlight(deal['מזהה_טיסה_הלוך']);
+        retFlight = findDealFlight(deal['מזהה_טיסה_חזור']);
+
+        STATE.isDeal = true;
+        STATE.selectedDeal = deal;
+        STATE.basePrice = dealPrice;
+        STATE.dealFare = { price: dealPrice };
+        STATE.dealNum = deal['מספר_דיל'];
+        STATE.isRT = !!(outFlight && retFlight);
+        STATE.selectedFlights = [outFlight, retFlight].filter(Boolean);
+
+    } else {
+        // Flight-based
+        outFlight = allFlights.find(f => String(f['מזהה_טיסה']) === String(productParts[0])) || null;
+        retFlight = productParts[1]
+            ? (allFlights.find(f => String(f['מזהה_טיסה']) === String(productParts[1])) || null)
+            : null;
+        console.log('[page3] outFlight:', outFlight ? outFlight['מזהה_טיסה'] : 'NOT FOUND', 'retFlight:', retFlight ? retFlight['מזהה_טיסה'] : 'none/not found');
+
+        if (!outFlight) {
+            showOops('אופס — הטיסה שבחרת לא נמצאה. ייתכן שהמחיר השתנה.');
+            return;
+        }
+        if (productParts[1] && !retFlight) {
+            showOops('אופס — אחת הטיסות שבחרת לא נמצאה. ייתכן שהמחיר השתנה.');
+            return;
+        }
+        if (outFlight['האם_הטיסה_פעילה'] !== 'כן') {
+            showOops('אופס — הטיסה שבחרת כבר לא פעילה. ייתכן שהמחיר השתנה.');
+            return;
+        }
+        if (retFlight && retFlight['האם_הטיסה_פעילה'] !== 'כן') {
+            showOops('אופס — טיסת החזור שבחרת כבר לא פעילה. ייתכן שהמחיר השתנה.');
+            return;
+        }
+
+        const isOneWay = !retFlight;
+        STATE.isOW = isOneWay;
+        STATE.isRT = !isOneWay;
+
+        // Price recalculation
+        const penaltyOut = isOneWay ? (+outFlight['קנס_על_כיוון_אחד'] || 0) : 0;
+        const outBp = basePriceFlight(outFlight);
+        const outSp = +outFlight['מחיר_מזוודה'] || 0;
+        const outUnitPrice = outBp + outSp + penaltyOut;
+        let unitPrice = outUnitPrice;
+        STATE.outFare = { bp: outBp, sp: outSp, penalty: penaltyOut };
+        if (retFlight) {
+            const retBp = basePriceFlight(retFlight);
+            const retSp = +retFlight['מחיר_מזוודה'] || 0;
+            unitPrice += retBp + retSp;
+            STATE.retFare = { bp: retBp, sp: retSp, penalty: 0 };
+        }
+        expectedPrice = unitPrice * STATE.totalPassengers;
+
+        cat = allCategories.find(c => c['מזהה_קטגורייה'] === outFlight['מזהה_קטגורייה']);
+        STATE.selectedFlights = [outFlight, retFlight].filter(Boolean);
+        STATE.basePrice = unitPrice;
+
+        // Fees from flight data
+        const fRef = outFlight;
+        STATE.trolleyFee         = +(fRef['מחיר_טרולי'])            || 65;
+        STATE.luggageRefund      = +(fRef['זיכוי_תיק_גב'])          || 40;
+        STATE.internalTravelFee  = +(fRef['מחיר_נסיעות_פנים'])      || 100;
+        STATE.outTravelOk        = fRef['האם_נסיעות_פנים_זמינות'] === 'כן';
+        if (retFlight) {
+            STATE.retTravelOk = retFlight['האם_נסיעות_פנים_זמינות'] === 'כן';
+        }
+
+        // Luggage constraints per flight (requires airlines to be loaded)
+        STATE.outLuggage = computeLuggageConstraints(outFlight);
+        if (retFlight) STATE.retLuggage = computeLuggageConstraints(retFlight);
+    }
+
+    // ── Validate Campaign param only if explicitly present in URL ──
+    if (campaign) {
+        const catByCampaign = allCategories.find(c => c['מזהה_קטגורייה'] === campaign);
+        if (!catByCampaign) {
+            showOops('אופס — הקטגורייה לא נמצאה. ייתכן שהמחיר השתנה.');
+            return;
+        }
+        if (catByCampaign['פעיל_או_כבוי'] === 'כבוי') {
+            showOops('אופס — הקטגורייה כבר לא פעילה. ייתכן שהמחיר השתנה.');
+            return;
+        }
+        cat = catByCampaign;
+    }
+
+    // ── Validate derived category only if found (not mandatory without Campaign param) ──
+    if (cat && cat['פעיל_או_כבוי'] === 'כבוי') {
+        showOops('אופס — הקטגורייה כבר לא פעילה. ייתכן שהמחיר השתנה.');
+        return;
+    }
+
+    // ── Validate passenger count vs maxOrder (only if category available) ──
+    if (cat) {
+        const maxOrder = +(cat['מקסימום_הזמנה'] || 999);
+        if (STATE.totalPassengers > maxOrder) {
+            showOops(`אופס — כנראה שהמחיר השתנה מאז שבחרת. מספר הנוסעים המקסימלי להזמנה זו הוא ${maxOrder}.`);
+            return;
+        }
+    }
+
+    // ── Validate price integrity ──
+    console.log('[page3] expectedPrice:', expectedPrice, 'priceFromURL:', priceFromURL, 'diff:', Math.abs(expectedPrice - priceFromURL));
+    if (Math.abs(expectedPrice - priceFromURL) > 1) {
+        showOops('אופס — נראה שהמחיר השתנה מאז שבחרת את הטיסה. נא לחזור ולחפש שוב.');
+        return;
+    }
+
+    // ── Store flight ids for the webhook (מזהה_טיסה_הלוך / חזור) ──
+    STATE.outFlightId = outFlight?.['מזהה_טיסה'] || '';
+    STATE.retFlightId = retFlight?.['מזהה_טיסה'] || '';
+
+    // ── Store category + shekel conversion rate (item 20) ──
+    STATE.category = cat;
+    STATE.shekelRate = +(cat?.['תעריף_שקל_לדולר'] || cat?.['תעריף_שקל_דולר'] || 0) || 0;
+
+    // ── Collect forensic consent data silently (item 16 — NO location popup) ──
+    collectConsentData();
+
+    // ── Generate a unique hidden submission id (item 18) — uses already-fetched A6A6 ──
+    try { STATE.submissionId = generateSubmissionId(a6raw); }
+    catch(e) { STATE.submissionId = 'SB' + Date.now() + Math.floor(Math.random()*1e6); }
+
+    // ── All validations passed — show page ──
+    document.getElementById('loading-overlay').style.display = 'none';
+    document.getElementById('flight-widget-root').classList.add('show');
+
+    buildFlightSummary(outFlight, retFlight, STATE.selectedDeal, cat);
+    initPassengerState();
+    renderForm();
+    updateCart();
+    updatePaymentCardText();
+}
+
+// ─────────────── FORENSIC CONSENT (no popups) ───────────────
+function collectConsentData() {
+    try {
+        STATE.consent = {
+            timestamp_iso: new Date().toISOString(),
+            timestamp_local: new Date().toString(),
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+            language: navigator.language || '',
+            languages: (navigator.languages || []).join(','),
+            user_agent: navigator.userAgent || '',
+            platform: navigator.platform || '',
+            screen: `${screen.width}x${screen.height}`,
+            window: `${window.innerWidth}x${window.innerHeight}`,
+            referrer: document.referrer || '',
+            page_url: window.location.href || '',
+        };
+    } catch(e) { STATE.consent = { timestamp_iso: new Date().toISOString() }; }
+}
+
+// ─────────────── SUBMISSION ID (unique vs A6A6) ───────────────
+function generateSubmissionId(a6raw) {
+    let existing = [];
+    try { existing = flatFB(a6raw, 'מזהי_הגשה').map(String); }
+    catch(e) { /* if unavailable, accept random */ }
+    let id;
+    do {
+        id = String(Math.floor(100000000000 + Math.random() * 899999999999));
+    } while (existing.includes(id));
+    return id;
+}
+
+// ─────────────── FLIGHT SUMMARY BAR ───────────────
+function getAirlineName(hebrewName) {
+    const a = STATE.airlines.find(a => a['חברת_תעופה_בעברית'] === hebrewName);
+    return a ? a['חברת_תעופה_באנגלית'] : hebrewName;
+}
+
+function getAirlineInfo(hebrewName) {
+    return STATE.airlines.find(a => a['חברת_תעופה_בעברית'] === hebrewName) || null;
+}
+
+// Static luggage icon panel — identical look to page 2
+function buildLuggageIconPanel(f) {
+    const total = STATE.totalPassengers;
+    const noLug      = +f['מלאי_ללא_כבודה']              || 0;
+    const withSuit   = +f['מלאי_כולל_מזוודה']             || 0;
+    const withTrolley= +f['מלאי_כולל_טרולי']              || 0;
+    const withBoth   = +f['מלאי_כולל_מזוודה_וטרולי']      || 0;
+    const trolleyRequired  = total > (withSuit + noLug);
+    const trolleyAvailable = total <= (withSuit + noLug + withTrolley + withBoth);
+    const showTrolley = trolleyRequired && trolleyAvailable;
+    const iconStyle = 'width:28px;height:28px;object-fit:contain;display:block;margin:0 auto;';
+    const labelStyle = 'font-size:9px;font-weight:bold;color:#334155;margin-top:3px;text-align:center;';
+    const trolleyCol = showTrolley
+        ? `<div style="text-align:center;">
+            <img src="https://bk-tours.com/wp-content/uploads/2026/06/luggage.png" alt="טרולי" style="${iconStyle}">
+            <div style="${labelStyle}">טרולי</div>
+           </div>` : '';
+    return `<div class="flex-[0.8] border-l border-gray-100 flex flex-col bg-[#fafafa] min-w-[110px]">
+        <div style="padding:7px 8px;display:flex;justify-content:center;">
+            <span style="font-size:9px;font-weight:bold;color:#1e293b;border:1px solid #e2e8f0;padding:3px 10px;border-radius:4px;">פרטי כבודה</span>
+        </div>
+        <div style="flex:1;padding:6px 6px 4px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="text-align:center;">
+                <img src="https://bk-tours.com/wp-content/uploads/2026/06/backpack.png" alt="תיק גב" style="${iconStyle}">
+                <div style="${labelStyle}">תיק גב קטן</div>
+            </div>
+            ${trolleyCol}
+            <div style="text-align:center;">
+                <img src="https://bk-tours.com/wp-content/uploads/2026/06/briefcase.png" alt="מזוודה" style="${iconStyle}">
+                <div style="${labelStyle}">מזוודה</div>
+            </div>
+        </div>
+        <div style="padding:4px 6px;font-size:10px;font-weight:bold;color:#64748b;text-align:center;border-top:1px solid #e2e8f0;line-height:1.4;">
+            ניתן לשנות פרטי כבודה בהמשך הטופס
+        </div>
+    </div>`;
+}
+
+// Faithful page-2 flight card — TECHNICAL DATA ONLY (no luggage panel, no price/select).
+// item 2(b): luggage is irrelevant in the flight-details view and is changed later in the form.
+function buildP3FlightCard(f, side) {
+    if (!f) return '';
+    const airline = getAirlineInfo(f['חברת_תעופה']);
+    const airlineEn = airline ? airline['חברת_תעופה_באנגלית'] : (f['חברת_תעופה'] || '');
+    const airlineHe = f['חברת_תעופה'] || '';
+    const emphOrigin = (side === 'ret') ? 'font-size:16px;font-weight:900;color:#0f172a;' : 'font-size:13px;font-weight:700;color:#475569;';
+    const emphDest   = (side === 'out') ? 'font-size:16px;font-weight:900;color:#0f172a;' : 'font-size:13px;font-weight:700;color:#475569;';
+    return `<div class="w-full max-w-[820px]" style="margin-left:auto;margin-right:auto;margin-bottom:14px;">
+        <div class="flight-card bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col text-right">
+            <div class="flex flex-col">
+                <div class="flex flex-col">
+                    <div class="bg-[#e8e8e8] border-b border-gray-200 px-4 py-1">
+                        <span class="text-gray-600 text-[10px] font-medium">מופעל ע"י ${airlineEn} (${airlineHe}) | מספר טיסה: ${(f['מספר_טיסה'] || '').trim()} | ${f["סדיר_או_צ'ארטר"] || ''}</span>
+                    </div>
+                    <div class="flex-1 px-4 sm:px-8 py-3 flex items-center justify-between bg-white min-h-[90px]">
+                        <div class="text-right min-w-[70px]">
+                            <div class="text-gray-400 text-[10px] font-bold mb-1">יום ${f['יום'] || ''} | ${f['תאריך_לועזי'] || ''} | ${f['תאריך_עברי'] || ''}</div>
+                            <span style="font-size:9px;color:#94a3b8;font-weight:bold;">שעת המראה</span>
+                            <div class="text-2xl sm:text-3xl font-bold">${f['שעת_המראה'] || ''}</div>
+                            <div style="${emphOrigin}">${f['יאטא_מוצא'] || ''} - ${f['מוצא'] || ''}</div>
+                        </div>
+                        <div class="flex-1 px-3 sm:px-6 relative flex flex-col items-center">
+                            <div class="w-full h-[1.5px] bg-gray-200 relative mb-3"></div>
+                            <span class="text-gray-400 text-[10px] font-bold">${f['משך_טיסה'] || ''} | ישירה</span>
+                        </div>
+                        <div class="text-left min-w-[70px]">
+                            <div class="text-gray-400 text-[10px] font-bold mb-1 invisible">x</div>
+                            <span style="font-size:9px;color:#94a3b8;font-weight:bold;">שעת נחיתה</span>
+                            <div class="text-2xl sm:text-3xl font-bold">${f['שעת_נחיתה'] || ''}</div>
+                            <div style="${emphDest}">${f['יאטא_יעד'] || ''} - ${f['יעד'] || ''}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>`;
+}
+
+// Page-2 style deal card WITHOUT price column / order button (item 2a)
+function buildDealCardP3(deal, outFlight, retFlight) {
+    const dealNum = deal['מספר_דיל'];
+    const dealTitle = deal['שם_הדיל'] || `דיל מספר ${dealNum}`;
+    const promo = deal['מחיר_מבצע'] && +deal['מחיר_מבצע'] !== 0;
+    const promoBadge = promo
+        ? `<span style="display:inline-block;background:var(--primary);color:white;font-size:10px;font-weight:bold;padding:2px 10px;border-radius:20px;">✨ מבצע מיוחד</span>`
+        : '';
+    const outCardHtml = outFlight ? buildMiniFlightCard(outFlight, 'הלוך') : `<div class="border rounded p-3 bg-gray-50 text-center text-gray-400 text-sm">ללא טיסת הלוך</div>`;
+    const retCardHtml = retFlight ? buildMiniFlightCard(retFlight, 'חזור') : `<div class="border rounded p-3 bg-gray-50 text-center text-gray-400 text-sm">ללא טיסת חזור</div>`;
+    const descHtml = deal['תיאור_הדיל']
+        ? `<p style="font-size:12px;color:#475569;line-height:1.6;padding:12px 16px 0;">${deal['תיאור_הדיל']}</p>` : '';
+    return `<div class="w-full max-w-[820px]" style="margin-left:auto;margin-right:auto;background:white;border:1px solid #e2e8f0;border-top:4px solid var(--primary);border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+        <div style="background:#f8fafc;padding:10px 16px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <span style="font-weight:800;font-size:14px;color:var(--dark-blue);">${dealTitle}</span>
+            ${promoBadge}
+        </div>
+        ${descHtml}
+        <div class="p-4 flex flex-col gap-3">
+            <div style="font-size:11px;font-weight:bold;color:#64748b;padding-bottom:4px;border-bottom:1px solid #f1f5f9;">✈ טיסת הלוך</div>
+            ${outCardHtml}
+            ${retFlight ? `<div style="font-size:11px;font-weight:bold;color:#64748b;padding-bottom:4px;border-bottom:1px solid #f1f5f9;margin-top:4px;">✈ טיסת חזור</div>${retCardHtml}` : ''}
+        </div>
+    </div>`;
+}
+
+function buildMiniFlightCard(f, direction) {
+    const airline = getAirlineInfo(f['חברת_תעופה']);
+    const airlineEn = airline ? airline['חברת_תעופה_באנגלית'] : (f['חברת_תעופה'] || '');
+    return `<div class="border rounded p-3 bg-gray-50 text-right">
+        <div class="text-[10px] text-gray-400 font-bold mb-1 border-b pb-1">${direction} | מופעל ע"י ${airlineEn} (${f['חברת_תעופה'] || ''}) | מספר טיסה: ${(f['מספר_טיסה'] || '').trim()} | ${f["סדיר_או_צ'ארטר"] || ''}</div>
+        <div class="text-[10px] text-gray-400 mb-1">יום ${f['יום'] || ''} | ${f['תאריך_לועזי'] || ''} | ${f['תאריך_עברי'] || ''}</div>
+        <div class="flex justify-between items-center">
+            <div class="min-w-[70px]">
+                <div class="text-[9px] text-gray-400 font-bold">המראה</div>
+                <div class="text-2xl font-bold">${f['שעת_המראה'] || ''}</div>
+                <div class="text-xs text-gray-500 font-bold">${f['יאטא_מוצא'] || ''} - ${f['מוצא'] || ''}</div>
+            </div>
+            <div class="flex-1 flex flex-col items-center mx-4">
+                <div class="w-full h-[1px] bg-gray-300 relative mb-1"></div>
+                <span class="text-[9px] text-gray-400">${f['משך_טיסה'] || ''} | ישירה</span>
+            </div>
+            <div class="min-w-[70px] text-left">
+                <div class="text-[9px] text-gray-400 font-bold">נחיתה</div>
+                <div class="text-2xl font-bold">${f['שעת_נחיתה'] || ''}</div>
+                <div class="text-xs text-gray-500 font-bold">${f['יאטא_יעד'] || ''} - ${f['יעד'] || ''}</div>
+            </div>
+        </div>
+    </div>`;
+}
+
+function buildFlightSummary(outFlight, retFlight, deal, cat) {
+    const content = document.getElementById('flight-summary-content');
+    if (!content) return;
+    if (deal) {
+        content.innerHTML = buildDealCardP3(deal, outFlight, retFlight);
+    } else {
+        content.innerHTML = buildP3FlightCard(outFlight, 'out')
+            + (retFlight ? buildP3FlightCard(retFlight, 'ret') : '');
+    }
+}
+
+function toggleFlightSummary() {
+    const bar = document.getElementById('flight-summary-bar');
+    const content = document.getElementById('flight-summary-content');
+    bar.classList.toggle('open');
+    content.classList.toggle('show');
+}
+
+// ─────────────── LUGGAGE CONSTRAINTS ───────────────
+function computeLuggageConstraints(flight) {
+    const noLugSlots    = +(flight['מלאי_ללא_כבודה']            || 0);
+    const trolleySlots  = +(flight['מלאי_כולל_טרולי']           || 0);
+    const suitcaseSlots = +(flight['מלאי_כולל_מזוודה']          || 0);
+    // const bothSlots  = +(flight['מלאי_כולל_מזוודה_וטרולי']   || 0); // informational
+
+    const maxRemovable = noLugSlots + trolleySlots;
+    const canRemoveSuitcase = maxRemovable > 0;
+    // Trolley forced if: can't remove suitcase AND no suitcase-only slots
+    const trolleyForced = !canRemoveSuitcase && suitcaseSlots === 0;
+    // Also forced if only trolley slots exist (no no-luggage, no suitcase)
+    const trolleyForcedByTrolleyOnly = (trolleySlots > 0) && (noLugSlots === 0) && (suitcaseSlots === 0);
+    const isForced = trolleyForced || trolleyForcedByTrolleyOnly;
+
+    // Airline specs (match by Hebrew name)
+    const airlineName = flight['חברת_תעופה'] || '';
+    const al = STATE.airlines.find(a => a['חברת_תעופה_בעברית'] === airlineName);
+    const specs = al ? {
+        trolleySize:   al['גודל_טרולי']   || '',
+        trolleyWeight: al['משקל_טרולי']   || '',
+        suitcaseSize:  al['גודל_מזוודה']  || '',
+        suitcaseWeight:al['משקל_מזוודה']  || '',
+        backpackSize:  al['גודל_תיק גב'] || al['גודל_תיק_גב']  || '',
+        backpackWeight:al['משקל_תיק גב'] || al['משקל_תיק_גב']  || '',
+    } : null;
+
+    return {
+        canRemoveSuitcase,
+        trolleyForced: isForced,
+        maxRemovable,
+        removedCount: 0,   // tracks how many passengers removed suitcase
+        suitcasePrice: +(flight['מחיר_מזוודה'] || 0),
+        trolleyPrice:  +(flight['מחיר_טרולי']  || STATE.trolleyFee || 65),
+        specs,
+    };
+}
+
+// ─────────────── PASSENGERS ───────────────
+function initPassengerState() {
+    STATE.passengers = [];
+    for (let i = 0; i < STATE.totalPassengers; i++) {
+        const oLug = STATE.outLuggage;
+        const rLug = STATE.retLuggage;
+        STATE.passengers.push({
+            id: i,
+            type: i < STATE.adults ? 'מבוגר' : 'ילד',
+            fname: '', lname: '',
+            // Passport
+            passportMethod: null, // null | 'photo' | 'manual' — nothing pressed by default
+            passport: { number:'', firstName:'', lastName:'', citizenship:'',
+                        birthDate:'', birthPlace:'', issueDate:'', expiryDate:'' },
+            passportFile: null,
+            passportFileName: '',
+            // Luggage
+            outSuitcase: true,
+            outTrolley:  oLug?.trolleyForced || false,
+            inSuitcase:  true,
+            inTrolley:   rLug?.trolleyForced || false,
+            outboundTravel: false,
+            inboundTravel:  false,
+            // Accordion
+            isOpen: i === 0,
+            isCompleted: false,
+        });
+    }
+}
+
+// ─── Unified accordion: passengers → buyer → signature ───
+function sectionOrder() {
+    const arr = STATE.passengers.map((p, i) => ({ type: 'pax', idx: i }));
+    arr.push({ type: 'buyer' });
+    arr.push({ type: 'sig' });
+    return arr;
+}
+function secCompleted(sec) {
+    if (sec.type === 'pax')   return STATE.passengers[sec.idx].isCompleted;
+    if (sec.type === 'buyer') return STATE.buyerCompleted;
+    if (sec.type === 'sig')   return STATE.sigCompleted;
+    return false;
+}
+function secOpen(sec) {
+    if (sec.type === 'pax')   return STATE.passengers[sec.idx].isOpen;
+    if (sec.type === 'buyer') return STATE.buyerOpen;
+    if (sec.type === 'sig')   return STATE.sigOpen;
+    return false;
+}
+function secSetOpen(sec, val) {
+    if (sec.type === 'pax')   STATE.passengers[sec.idx].isOpen = val;
+    else if (sec.type === 'buyer') STATE.buyerOpen = val;
+    else if (sec.type === 'sig')   STATE.sigOpen = val;
+}
+function closeAllSections() {
+    STATE.passengers.forEach(p => p.isOpen = false);
+    STATE.buyerOpen = false; STATE.sigOpen = false;
+}
+function canOpenSection(order, i) {
+    for (let j = 0; j < i; j++) { if (!secCompleted(order[j])) return false; }
+    return true;
+}
+// Clicking a card header — open/close in place. No auto-scroll (item 3: page must feel stable).
+function toggleSection(i) {
+    const order = sectionOrder();
+    const sec = order[i];
+    const wasOpen = secOpen(sec);
+    if (!wasOpen && !canOpenSection(order, i)) return; // gated — preceding card not filled
+    closeAllSections();
+    if (!wasOpen) secSetOpen(sec, true);
+    renderForm();
+}
+
+// ─── Passport method ───
+function setPassportMethod(idx, method) {
+    STATE.passengers[idx].passportMethod = method;
+    renderForm();
+}
+
+// Photo button → opens OS file picker directly (item 6)
+function choosePassportPhoto(idx) {
+    STATE.passengers[idx].passportMethod = 'photo';
+    let input = document.getElementById(`passport-file-${idx}`);
+    if (!input) {
+        renderForm();
+        input = document.getElementById(`passport-file-${idx}`);
+    }
+    if (input) input.click();
+}
+
+function handlePassportFile(idx, fileList) {
+    const f = fileList && fileList[0];
+    if (!f) return;
+    STATE.passengers[idx].passportFile = f;
+    STATE.passengers[idx].passportFileName = f.name || 'passport';
+    STATE.passengers[idx].passportMethod = 'photo';
+    // Read the actual file bytes as base64 so the webhook can send the file itself (item 6),
+    // not just the file name. Make.com decodes base64 → re-creates the file for Drive.
+    const reader = new FileReader();
+    reader.onload = () => { STATE.passengers[idx].passportDataUrl = reader.result || ''; };
+    reader.onerror = () => { STATE.passengers[idx].passportDataUrl = ''; };
+    try { reader.readAsDataURL(f); } catch(e) { STATE.passengers[idx].passportDataUrl = ''; }
+    renderForm();
+}
+
+function updatePassportField(idx, field, val) {
+    STATE.passengers[idx].passport[field] = val;
+}
+
+function updatePassData(idx, key, val) {
+    STATE.passengers[idx][key] = val;
+}
+
+// ─── Luggage toggle ───
+function toggleSuitcase(idx, dir) {
+    const p = STATE.passengers[idx];
+    const lug = dir === 'out' ? STATE.outLuggage : STATE.retLuggage;
+    const key = dir === 'out' ? 'outSuitcase' : 'inSuitcase';
+
+    if (!lug) return;
+    if (p[key]) {
+        // Trying to remove
+        if (!lug.canRemoveSuitcase || lug.removedCount >= lug.maxRemovable) {
+            showCannotRemovePopup();
+            return;
+        }
+        p[key] = false;
+        lug.removedCount++;
+    } else {
+        // Adding back
+        p[key] = true;
+        lug.removedCount = Math.max(0, lug.removedCount - 1);
+    }
+    updateCart();
+    renderForm();
+}
+
+function toggleTrolley(idx, dir) {
+    const lug = dir === 'out' ? STATE.outLuggage : STATE.retLuggage;
+    if (!lug || lug.trolleyForced) return;
+    const key = dir === 'out' ? 'outTrolley' : 'inTrolley';
+    STATE.passengers[idx][key] = !STATE.passengers[idx][key];
+    updateCart();
+    renderForm();
+}
+
+// ─── Cannot-remove popup ───
+function showCannotRemovePopup() {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'luggage-modal-backdrop';
+    backdrop.innerHTML = `<div class="luggage-modal-box">
+        <div style="font-size:44px;margin-bottom:10px;">🧳</div>
+        <h3 style="font-size:18px;font-weight:bold;color:var(--dark-blue);margin-bottom:10px;">לא ניתן להסיר מזוודה</h3>
+        <p style="font-size:14px;color:#334155;margin-bottom:20px;line-height:1.6;">
+            כל כרטיסי הטיסה הזמינים בהזמנה זו כוללים מזוודה — לא נותרו כרטיסים ללא מזוודה להקצאה.
+        </p>
+        <button onclick="this.closest('.luggage-modal-backdrop').remove()"
+            style="background:var(--primary);color:white;font-weight:bold;padding:10px 32px;border-radius:4px;border:none;cursor:pointer;font-size:15px;font-family:inherit;">
+            הבנתי
+        </button>
+    </div>`;
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.remove(); });
+    document.body.appendChild(backdrop);
+}
+
+// ─── Validation per section ───
+function validatePassenger(idx) {
+    const p = STATE.passengers[idx];
+    if (!p.fname.trim() || !p.lname.trim()) {
+        alert(`נוסע ${idx + 1}: נא למלא שם פרטי ושם משפחה`);
+        return false;
+    }
+    if (!p.passportMethod) {
+        alert(`נוסע ${idx + 1}: נא לבחור צילום דרכון או הזנה ידנית`);
+        return false;
+    }
+    if (p.passportMethod === 'photo' && !p.passportFile) {
+        alert(`נוסע ${idx + 1}: נא להעלות צילום דרכון`);
+        return false;
+    }
+    if (p.passportMethod === 'manual') {
+        const pp = p.passport;
+        // item 12 — ALL fields required
+        const req = ['number','firstName','lastName','citizenship','birthDate','birthPlace','issueDate','expiryDate'];
+        if (req.some(k => !String(pp[k] || '').trim())) {
+            alert(`נוסע ${idx + 1}: בהזנה ידנית יש למלא את כל שדות הדרכון`);
+            return false;
+        }
+    }
+    return true;
+}
+
+function validateBuyer() {
+    const b = STATE.buyer;
+    if (!b.fname.trim() || !b.lname.trim()) { alert('נא למלא שם פרטי ושם משפחה של בעל ההזמנה'); return false; }
+    if (!b.id.trim())    { alert('נא למלא תעודת זהות / מספר דרכון'); return false; }
+    if (!b.email.trim()) { alert('נא למלא כתובת אימייל לשליחת הכרטיסים'); return false; }
+    if (!STATE.phones.some(ph => String(ph.num || '').trim())) { alert('נא למלא לפחות מספר טלפון אחד'); return false; }
+    return true;
+}
+
+function validateSignature() {
+    if (!signatureHasInk()) { alert('נא לחתום בשדה החתימה'); return false; }
+    return true;
+}
+
+// ─── Advance a section (its "הבא" button) ───
+function advanceSection(i) {
+    const order = sectionOrder();
+    const sec = order[i];
+
+    if (sec.type === 'pax') {
+        if (!validatePassenger(sec.idx)) return;
+        STATE.passengers[sec.idx].isCompleted = true;
+        STATE.passengers[sec.idx].isOpen = false;
+    } else if (sec.type === 'buyer') {
+        if (!validateBuyer()) return;
+        STATE.buyerCompleted = true; STATE.buyerOpen = false;
+    } else if (sec.type === 'sig') {
+        // capture signature image then finalize
+        captureSignature();
+        if (!validateSignature()) return;
+        STATE.sigCompleted = true; STATE.sigOpen = false;
+        renderForm();
+        finalizeForm();   // last card — end form, send webhooks, go to payment
+        return;
+    }
+
+    // item 3: do NOT auto-open the next card and do NOT scroll/jump.
+    // The completed card simply closes; the next card unlocks and the user opens it themselves.
+    renderForm();
+}
+
+// ─── End of form → webhooks → payment page ───
+async function finalizeForm() {
+    showProcessingSpinner('מעבד את פרטי ההזמנה...');
+    try { await sendFormWebhooks(); }
+    catch(e) { console.error('[page3] webhook error', e); }
+    setTimeout(() => {
+        const ov = document.getElementById('processing-overlay');
+        if (ov) ov.remove();
+        transitionToPayment();
+    }, 1400);
+}
+
+function showProcessingSpinner(msg) {
+    if (document.getElementById('processing-overlay')) return;
+    const overlay = document.createElement('div');
+    overlay.id = 'processing-overlay';
+    overlay.innerHTML = `
+        <svg class="recycle-spinner" style="width:52px;height:52px;" viewBox="0 0 24 24" fill="none" stroke="#ff681a" stroke-width="3">
+            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/>
+        </svg>
+        <p style="font-size:17px;font-weight:bold;color:var(--dark-blue);">${msg || 'מעבד...'}</p>
+    `;
+    document.body.appendChild(overlay);
+}
+
+// ─── Render helpers ───
+function specLine(label, val) {
+    return val ? `${label}: ${val}` : '';
+}
+
+function luggageSpecText(specs, type) {
+    if (!specs) return '';
+    let parts = [];
+    if (type === 'backpack') {
+        if (specs.backpackSize)   parts.push(specs.backpackSize);
+        if (specs.backpackWeight) parts.push(specs.backpackWeight + ' ק"ג');
+    } else if (type === 'trolley') {
+        if (specs.trolleySize)   parts.push(specs.trolleySize);
+        if (specs.trolleyWeight) parts.push(specs.trolleyWeight + ' ק"ג');
+    } else {
+        if (specs.suitcaseSize)   parts.push(specs.suitcaseSize);
+        if (specs.suitcaseWeight) parts.push(specs.suitcaseWeight + ' ק"ג');
+    }
+    return parts.join(' | ');
+}
+
+function renderLuggageSection(p, idx, dir, lug, dirLabel) {
+    if (STATE.isDeal || !lug) return '';
+    const isSuitcase = dir === 'out' ? p.outSuitcase : p.inSuitcase;
+    const isTrolley  = dir === 'out' ? p.outTrolley  : p.inTrolley;
+    const fname = p.fname || `נוסע ${idx + 1}`;
+    const lname = p.lname || '';
+    const specs = lug.specs;
+    const backpackSpec = luggageSpecText(specs, 'backpack');
+    const trolleySpec  = luggageSpecText(specs, 'trolley');
+    const suitcaseSpec = luggageSpecText(specs, 'suitcase');
+
+    const suitcaseCanRemove = lug.canRemoveSuitcase && (lug.removedCount < lug.maxRemovable || !isSuitcase);
+
+    // Green-check "included" indicator (item 7)
+    const greenCheck = `<div class="luggage-included"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> כלול במחיר</div>`;
+    const trashIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-left:3px;"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a1 1 0 01-1 1H7a1 1 0 01-1-1V6h12z"/></svg>`;
+
+    return `<div class="direction-section mt-4">
+        <div class="direction-header">
+            <svg style="width:18px;height:18px;${dir==='in'?'transform:scaleX(-1);':''}" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+            </svg>
+            <span style="font-size:13px;">כבודה לטיסה ${dirLabel} עבור ${fname} ${lname}</span>
+        </div>
+        <p class="text-xs text-orange-600 mb-3 font-bold">⚠️ לתשומת לבכם, הוספת כבודה לאחר השלמת ההזמנה עשויה להיות יקרה יותר</p>
+        <div class="luggage-new-grid">
+
+            <!-- Backpack — always included (green check, item 7) -->
+            <div class="luggage-new-card">
+                <img src="https://bk-tours.com/wp-content/uploads/2026/06/backpack.png" alt="תיק גב" onerror="this.style.fontSize='34px';this.outerHTML='<div style=font-size:34px;margin-bottom:6px>🎒</div>'">
+                <div class="luggage-card-title">תיק גב</div>
+                <div class="luggage-card-spec">${backpackSpec || 'כבודה קטנה תחת המושב'}</div>
+                ${greenCheck}
+            </div>
+
+            <!-- Trolley -->
+            <div class="luggage-new-card ${lug.trolleyForced ? 'forced-on' : ''}">
+                <img src="https://bk-tours.com/wp-content/uploads/2026/06/luggage.png" alt="טרולי" onerror="this.style.fontSize='34px';this.outerHTML='<div style=font-size:34px;margin-bottom:6px>🧳</div>'">
+                <div class="luggage-card-title">טרולי</div>
+                <div class="luggage-card-spec">${trolleySpec || 'כבודת יד למטוס'}</div>
+                ${lug.trolleyForced
+                    ? greenCheck
+                    : isTrolley
+                        ? `<button class="luggage-add-btn btn-remove" onclick="toggleTrolley(${idx},'${dir}')">הסר וחסוך $${lug.trolleyPrice}${trashIcon}</button>`
+                        : `<button class="luggage-add-btn btn-off" onclick="toggleTrolley(${idx},'${dir}')">+ הוסף בעלות של $${lug.trolleyPrice}</button>`
+                }
+            </div>
+
+            <!-- Suitcase — default on -->
+            <div class="luggage-new-card">
+                <img src="https://bk-tours.com/wp-content/uploads/2026/06/briefcase.png" alt="מזוודה" onerror="this.style.fontSize='34px';this.outerHTML='<div style=font-size:34px;margin-bottom:6px>💼</div>'">
+                <div class="luggage-card-title">מזוודה</div>
+                <div class="luggage-card-spec">${suitcaseSpec || 'כבודת בטן המטוס'}</div>
+                ${isSuitcase
+                    ? (suitcaseCanRemove
+                        ? `<button class="luggage-add-btn btn-remove" onclick="toggleSuitcase(${idx},'${dir}')">הסר וחסוך $${lug.suitcasePrice || 0}${trashIcon}</button>`
+                        : greenCheck)
+                    : `<button class="luggage-add-btn btn-off" onclick="toggleSuitcase(${idx},'${dir}')">+ הוסף מזוודה $${lug.suitcasePrice || 0}</button>`
+                }
+            </div>
+        </div>
+        ${(dir === 'out' ? STATE.outTravelOk : STATE.retTravelOk) ? `
+        <label class="checkbox-label mt-2">
+            <input type="checkbox" onchange="updatePassData(${idx},'${dir==='out'?'outboundTravel':'inboundTravel'}',this.checked);updateCart()" ${(dir==='out'?p.outboundTravel:p.inboundTravel) ? 'checked' : ''}>
+            <span class="font-bold text-sm">נסיעות פנים ב${dir==='out'?'הלוך':'חזור'} (+$${STATE.internalTravelFee})</span>
+        </label>` : ''}
+    </div>`;
+}
+
+// ─── Unified accordion render: passengers + buyer + signature ───
+function renderForm() {
+    const container = document.getElementById('passenger-forms-container');
+    const order = sectionOrder();
+
+    container.innerHTML = order.map((sec, i) => {
+        const open = secOpen(sec);
+        const completed = secCompleted(sec);
+        const locked = !open && !canOpenSection(order, i);
+        let badge, title, subtitle, body;
+
+        if (sec.type === 'pax') {
+            const p = STATE.passengers[sec.idx];
+            badge = `<div class="passenger-number-badge">${sec.idx + 1}</div>`;
+            title = `נוסע ${sec.idx + 1} — ${p.type}`;
+            subtitle = (!open && (p.fname || p.lname)) ? `${p.fname} ${p.lname}`.trim() : '';
+            body = open ? passengerBody(p, sec.idx, i) : '';
+        } else if (sec.type === 'buyer') {
+            badge = sectionIconBadge('user');
+            title = 'עם מי הכבוד? (פרטי בעל ההזמנה)';
+            subtitle = (!open && STATE.buyer.fname) ? `${STATE.buyer.fname} ${STATE.buyer.lname}`.trim() : '';
+            body = open ? buyerBody(i) : '';
+        } else {
+            badge = sectionIconBadge('pen');
+            title = 'חתימה ואישור תקנון';
+            subtitle = '';
+            body = open ? signatureBody(i) : '';
+        }
+
+        return `<div class="passenger-card ${open ? 'open' : ''} ${completed && !open ? 'completed' : ''}" id="form-section-${i}">
+            <div class="passenger-card-header" style="${locked ? 'opacity:0.55;cursor:not-allowed;' : ''}" onclick="toggleSection(${i})">
+                <div class="flex items-center gap-3">
+                    ${badge}
+                    <div>
+                        <div class="font-bold text-sm">${title}</div>
+                        ${subtitle ? `<div class="text-xs" style="opacity:0.75;">${subtitle}</div>` : ''}
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    ${completed && !open ? `<span class="text-xs font-bold" style="color:#16a34a;">✓ הושלם</span>` : ''}
+                    ${locked ? `<svg class="h-4 w-4" style="color:#94a3b8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`
+                       : `<svg class="passenger-chevron h-4 w-4" style="color:${open?'white':'#94a3b8'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>`}
+                </div>
+            </div>
+            ${body}
+        </div>`;
+    }).join('');
+
+    // Restore signature canvas if its card is open
+    if (STATE.sigOpen) initSignature();
+}
+
+function sectionIconBadge(type) {
+    const path = type === 'user'
+        ? `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>`
+        : `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>`;
+    return `<div class="passenger-number-badge"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">${path}</svg></div>`;
+}
+
+// ── Passenger card body ──
+function passengerBody(p, idx, secIndex) {
+    const hasReturn = STATE.isRT;
+    const uploaded = !!p.passportFile;
+    return `
+    <div class="passenger-card-body">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <div>
+                <label class="form-label">שם פרטי - בעברית</label>
+                <input type="text" class="form-input" value="${escHtml(p.fname)}"
+                    oninput="updatePassData(${idx},'fname',this.value)" placeholder="שם פרטי">
+            </div>
+            <div>
+                <label class="form-label">שם משפחה - בעברית</label>
+                <input type="text" class="form-input" value="${escHtml(p.lname)}"
+                    oninput="updatePassData(${idx},'lname',this.value)" placeholder="שם משפחה">
+            </div>
+        </div>
+
+        <!-- Passport -->
+        <div class="mb-5 p-4 rounded border" style="background:#f8fafc;border-color:#e2e8f0;">
+            <label class="form-label mb-2" style="font-size:18px;color:var(--dark-blue);">דרכון</label>
+            <p class="text-xs text-gray-500 mb-3">
+                *אם אין לך כרגע דרכון —
+                <a href="https://bk-tours.com/contact/" target="_blank" class="text-blue-600 underline font-bold">צור איתנו קשר</a>
+            </p>
+            <input type="file" id="passport-file-${idx}" accept="image/*,application/pdf" style="display:none"
+                onchange="handlePassportFile(${idx}, this.files)">
+            <div class="flex gap-2 mb-4">
+                <button type="button" class="passport-method-btn ${p.passportMethod==='photo'?'active':''}"
+                    onclick="choosePassportPhoto(${idx})">
+                    ${uploaded
+                        ? `<span style="color:#16a34a;">✓ ההעלאה הושלמה בהצלחה</span>`
+                        : `📷 צילום דרכון<br><span class="passport-recommended">מומלץ</span>`}
+                </button>
+                <button type="button" class="passport-method-btn ${p.passportMethod==='manual'?'active':''}"
+                    onclick="setPassportMethod(${idx},'manual')">
+                    ✍️ הזנה ידנית
+                </button>
+            </div>
+            ${p.passportMethod === 'manual' ? `
+                <p class="text-xs mb-3 font-bold" style="color:#b45309;display:flex;align-items:center;gap:6px;">
+                    <svg style="width:15px;height:15px;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                    יש למלא במדויק כפי שמופיע בדרכון
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div><label class="form-label text-xs">מספר דרכון *</label>
+                        <input type="text" class="form-input" placeholder="מספר דרכון"
+                            value="${escHtml(p.passport.number)}" oninput="updatePassportField(${idx},'number',this.value)"></div>
+                    <div><label class="form-label text-xs">שם פרטי (באנגלית) *</label>
+                        <input type="text" class="form-input" placeholder="First Name"
+                            value="${escHtml(p.passport.firstName)}" oninput="updatePassportField(${idx},'firstName',this.value)"></div>
+                    <div><label class="form-label text-xs">שם משפחה (באנגלית) *</label>
+                        <input type="text" class="form-input" placeholder="Last Name"
+                            value="${escHtml(p.passport.lastName)}" oninput="updatePassportField(${idx},'lastName',this.value)"></div>
+                    <div><label class="form-label text-xs">אזרחות *</label>
+                        <input type="text" class="form-input" placeholder="לדוגמא: ישראל"
+                            value="${escHtml(p.passport.citizenship)}" oninput="updatePassportField(${idx},'citizenship',this.value)"></div>
+                    <div><label class="form-label text-xs">תאריך לידה *</label>
+                        <input type="date" class="form-input"
+                            value="${escHtml(p.passport.birthDate)}" oninput="updatePassportField(${idx},'birthDate',this.value)"></div>
+                    <div><label class="form-label text-xs">מקום לידה *</label>
+                        <input type="text" class="form-input"
+                            value="${escHtml(p.passport.birthPlace)}" oninput="updatePassportField(${idx},'birthPlace',this.value)"></div>
+                    <div><label class="form-label text-xs">תאריך הוצאה *</label>
+                        <input type="date" class="form-input"
+                            value="${escHtml(p.passport.issueDate)}" oninput="updatePassportField(${idx},'issueDate',this.value)"></div>
+                    <div><label class="form-label text-xs">תאריך פקיעת תוקף *</label>
+                        <input type="date" class="form-input"
+                            value="${escHtml(p.passport.expiryDate)}" oninput="updatePassportField(${idx},'expiryDate',this.value)"></div>
+                </div>
+            ` : ''}
+        </div>
+
+        ${!STATE.isDeal ? `
+            ${renderLuggageSection(p, idx, 'out', STATE.outLuggage, 'הלוך')}
+            ${hasReturn ? renderLuggageSection(p, idx, 'in', STATE.retLuggage, 'חזור') : ''}
+        ` : ''}
+
+        <div class="flex justify-end mt-5">
+            <button class="btn-passenger-next" onclick="advanceSection(${secIndex})">הבא ←</button>
+        </div>
+    </div>`;
+}
+
+// ── Buyer card body ──
+function buyerBody(secIndex) {
+    const b = STATE.buyer;
+    return `
+    <div class="passenger-card-body">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="form-label">שם פרטי - בעברית</label>
+                <input type="text" class="form-input" value="${escHtml(b.fname)}" placeholder="ישראל"
+                    oninput="updateBuyer('fname',this.value)">
+            </div>
+            <div>
+                <label class="form-label">שם משפחה - בעברית</label>
+                <input type="text" class="form-input" value="${escHtml(b.lname)}" placeholder="ישראלי"
+                    oninput="updateBuyer('lname',this.value)">
+            </div>
+            <div>
+                <label class="form-label">תעודת זהות / מספר דרכון</label>
+                <input type="text" class="form-input" value="${escHtml(b.id)}" placeholder="מספר זיהוי"
+                    oninput="updateBuyer('id',this.value)">
+            </div>
+            <div>
+                <label class="form-label">אימייל (לשליחת כרטיסי הטיסה ואישורי ההזמנה)</label>
+                <input type="email" class="form-input" value="${escHtml(b.email)}" placeholder="example@mail.com"
+                    oninput="updateBuyer('email',this.value)">
+            </div>
+        </div>
+        <div class="mt-6">
+            <label class="form-label">מספרי טלפון ליצירת קשר</label>
+            <div id="phone-list" class="space-y-3">${renderPhoneRows()}</div>
+            ${STATE.phones.length < 2 ? `<button onclick="addPhoneRow()" class="mt-2 text-sm font-bold hover:underline" style="color:var(--primary)">+ הוסף טלפון נוסף</button>` : ''}
+        </div>
+        <div class="mt-6">
+            <label class="form-label">טלפונים בחו"ל (אופציונלי)</label>
+            <div id="intl-phone-list" class="space-y-3">${renderIntlPhoneRows()}</div>
+            ${STATE.intlPhones.length < 2 ? `<button onclick="addIntlPhoneRow()" class="mt-2 text-sm font-bold hover:underline" style="color:var(--primary)">+ הוסף טלפון בחו"ל</button>` : ''}
+        </div>
+        <div class="flex justify-end mt-6">
+            <button class="btn-passenger-next" onclick="advanceSection(${secIndex})">הבא ←</button>
+        </div>
+    </div>`;
+}
+
+function renderPhoneRows() {
+    return STATE.phones.map((ph, i) => `<div class="phone-row">
+        <input type="tel" class="form-input flex-1" placeholder="מספר טלפון" value="${escHtml(ph.num)}"
+            oninput="updatePhone(${i},'num',this.value)">
+        <input type="text" class="form-input flex-1" placeholder='הערה (לדוגמא: לא זמין בחו"ל במספר הזה)' value="${escHtml(ph.note)}"
+            oninput="updatePhone(${i},'note',this.value)">
+        ${i > 0 ? `<button class="remove-phone-btn" onclick="removePhone(${i})">הסר</button>` : ''}
+    </div>`).join('');
+}
+
+function renderIntlPhoneRows() {
+    return STATE.intlPhones.map((ph, i) => `<div class="phone-row">
+        <input type="tel" class="form-input flex-1" placeholder="טלפון בחו״ל" value="${escHtml(ph.num)}"
+            oninput="updateIntlPhone(${i},'num',this.value)">
+        <input type="text" class="form-input flex-1" placeholder="הערה (אופציונלי)" value="${escHtml(ph.note)}"
+            oninput="updateIntlPhone(${i},'note',this.value)">
+        <button class="remove-phone-btn" onclick="removeIntlPhone(${i})">הסר</button>
+    </div>`).join('');
+}
+
+// ── Signature card body ──
+function signatureBody(secIndex) {
+    const b = STATE.buyer;
+    const nameDisp = (b.fname && b.lname) ? `${b.fname} ${b.lname}` : '_______';
+    const idDisp = b.id || '_______';
+    const multi = STATE.totalPassengers > 1
+        ? '. אישור זה תקף עבור כל הנוסעים בהזמנה זו' : '';
+    // item 10: "תנאים חלקיים" box from A4A4 key הערה_על_הקטגורייה of the selected category
+    const partialTerms = STATE.category?.['הערה_על_הקטגורייה'] || '';
+    const partialTermsBox = partialTerms
+        ? `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:14px 16px;margin-bottom:18px;">
+                <div style="font-weight:800;font-size:14px;color:#92400e;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                    <svg style="width:18px;height:18px;flex-shrink:0;" fill="none" stroke="#b45309" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                    תנאים חלקיים
+                </div>
+                <div style="font-size:13px;color:#78350f;line-height:1.7;white-space:pre-line;">${escHtml(partialTerms)}</div>
+           </div>`
+        : '';
+    return `
+    <div class="passenger-card-body">
+        ${partialTermsBox}
+        <div class="flex flex-col md:flex-row gap-8 items-start">
+            <div class="flex-1">
+                <p class="text-sm text-gray-700 leading-relaxed mb-4">
+                    אני <span class="font-bold">${escHtml(nameDisp)}</span>, בעל/ת ת.ז/דרכון <span class="font-bold">${escHtml(idDisp)}</span>,
+                    מאשר/ת בזאת את <a href="https://bk-tours.com/%d7%97%d7%a0%d7%95%d7%9b%d7%94-2/" target="_blank" class="text-blue-600 underline font-bold">תקנון הטיסות</a>
+                    ואת <a href="https://bk-tours.com/privacy-policy/" target="_blank" class="text-blue-600 underline font-bold">מדיניות הפרטיות</a>${multi}.
+                </p>
+            </div>
+            <div class="w-full md:w-64">
+                <label class="form-label">חתימה דיגיטלית:</label>
+                <canvas id="signature-pad" width="250" height="120" class="w-full rounded"></canvas>
+                <button onclick="clearSignature()" class="text-xs text-red-500 mt-1 hover:underline">נקה חתימה</button>
+            </div>
+        </div>
+        <div class="flex justify-end mt-6">
+            <button class="btn-passenger-next" onclick="advanceSection(${secIndex})">הבא ←</button>
+        </div>
+    </div>`;
+}
+
+// ── Buyer / phone state updaters ──
+function updateBuyer(field, val) { STATE.buyer[field] = val; }
+function updatePhone(i, field, val) { if (STATE.phones[i]) STATE.phones[i][field] = val; }
+function updateIntlPhone(i, field, val) { if (STATE.intlPhones[i]) STATE.intlPhones[i][field] = val; }
+function removePhone(i) { STATE.phones.splice(i, 1); renderForm(); }
+function removeIntlPhone(i) { STATE.intlPhones.splice(i, 1); renderForm(); }
+
+function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─────────────── CART (mirrors page 2 exactly; item 1) ───────────────
+function updateCart() {
+    const list = document.getElementById('cart-items-list');
+    const totalLabel = document.getElementById('cart-total-price');
+    if (!list || !totalLabel) return;
+
+    const total = STATE.totalPassengers;
+    const passTextFull = total === 1 ? 'x נוסע אחד' : `x ${total}`;
+    const ptext = n => n === 1 ? 'x נוסע אחד' : `x ${n}`;
+    let html = '', sum = 0;
+
+    function cartItem(name, price) {
+        return `<div class="p-2 bg-gray-50 rounded border mb-1">
+            <div class="text-xs font-bold text-gray-700">${name}</div>
+            <div class="text-sm font-bold text-orange-600">$${price}</div>
+        </div>`;
+    }
+
+    if (STATE.isDeal) {
+        const price = STATE.dealFare.price;
+        html += cartItem(`דיל מספר ${STATE.dealNum} (${passTextFull})`, price * total);
+        sum += price * total;
+    } else {
+        // ── Outbound ──
+        if (STATE.outFare) {
+            const { bp, sp, penalty } = STATE.outFare;
+            html += cartItem(`טיסה הלוך (${passTextFull})`, bp * total);
+            sum += bp * total;
+
+            // Suitcase line — quantity = passengers who kept it (item 1: decrement, no refund line)
+            const keptSuit = STATE.passengers.filter(p => p.outSuitcase).length;
+            if (sp > 0 && keptSuit > 0) {
+                html += cartItem(`מזוודה לטיסה הלוך (${ptext(keptSuit)})`, sp * keptSuit);
+                sum += sp * keptSuit;
+            }
+            if (penalty) {
+                html += cartItem(`עמלת כיוון אחד (${passTextFull})`, penalty * total);
+                sum += penalty * total;
+            }
+            // Optional trolley additions
+            const trollOut = STATE.passengers.filter(p => p.outTrolley && !STATE.outLuggage?.trolleyForced).length;
+            if (trollOut > 0) {
+                const tp = STATE.outLuggage.trolleyPrice;
+                html += cartItem(`טרולי לטיסה הלוך (${ptext(trollOut)})`, tp * trollOut);
+                sum += tp * trollOut;
+            }
+            // Internal travel
+            const travOut = STATE.outTravelOk ? STATE.passengers.filter(p => p.outboundTravel).length : 0;
+            if (travOut > 0) {
+                html += cartItem(`נסיעות פנים בהלוך (${ptext(travOut)})`, STATE.internalTravelFee * travOut);
+                sum += STATE.internalTravelFee * travOut;
+            }
+        }
+        // ── Return ──
+        if (STATE.isRT && STATE.retFare) {
+            const { bp, sp, penalty } = STATE.retFare;
+            html += cartItem(`טיסה חזור (${passTextFull})`, bp * total);
+            sum += bp * total;
+
+            const keptSuit = STATE.passengers.filter(p => p.inSuitcase).length;
+            if (sp > 0 && keptSuit > 0) {
+                html += cartItem(`מזוודה לטיסה חזור (${ptext(keptSuit)})`, sp * keptSuit);
+                sum += sp * keptSuit;
+            }
+            if (penalty) {
+                html += cartItem(`עמלת כיוון אחד (${passTextFull})`, penalty * total);
+                sum += penalty * total;
+            }
+            const trollIn = STATE.passengers.filter(p => p.inTrolley && !STATE.retLuggage?.trolleyForced).length;
+            if (trollIn > 0) {
+                const tp = STATE.retLuggage.trolleyPrice;
+                html += cartItem(`טרולי לטיסה חזור (${ptext(trollIn)})`, tp * trollIn);
+                sum += tp * trollIn;
+            }
+            const travIn = STATE.retTravelOk ? STATE.passengers.filter(p => p.inboundTravel).length : 0;
+            if (travIn > 0) {
+                html += cartItem(`נסיעות פנים בחזור (${ptext(travIn)})`, STATE.internalTravelFee * travIn);
+                sum += STATE.internalTravelFee * travIn;
+            }
+        }
+    }
+
+    list.innerHTML = html;
+    totalLabel.textContent = `$ ${sum.toFixed(2)}`;
+    STATE.cartTotal = +sum.toFixed(2); // exposed for the form webhook (מחיר_מהטופס)
+}
+
+// ─────────────── NAVIGATION ───────────────
+function transitionToPayment() {
+    document.getElementById('step-passengers').classList.add('hidden-step');
+    document.getElementById('flight-summary-bar').classList.add('hidden-step');
+    document.getElementById('step-payment').classList.remove('hidden-step');
+    document.getElementById('step-nav-passengers').classList.remove('active');
+    document.getElementById('step-nav-payment').classList.add('active');
+    selectPayment('card'); // default selection
+    window.scrollTo(0, 0);
+}
+
+// Legacy alias kept for any stray onclick references
+function goToPayment() { transitionToPayment(); }
+
+// ─────────────── SIGNATURE ───────────────
+let canvas, ctx, drawing = false, sigHasInk = false;
+function initSignature() {
+    canvas = document.getElementById('signature-pad');
+    if (!canvas) return;
+    ctx = canvas.getContext('2d');
+    sigHasInk = false;
+
+    // Restore previously drawn signature (persist across accordion re-render)
+    if (STATE.signatureData) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = STATE.signatureData;
+        sigHasInk = true;
+    }
+
+    const draw = (x, y) => {
+        ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#252941';
+        ctx.lineTo(x, y); ctx.stroke(); sigHasInk = true;
+    };
+    canvas.onmousedown = e => { drawing = true; const r = canvas.getBoundingClientRect(); ctx.beginPath(); ctx.moveTo(e.clientX - r.left, e.clientY - r.top); };
+    canvas.onmousemove = e => { if (!drawing) return; const r = canvas.getBoundingClientRect(); draw(e.clientX - r.left, e.clientY - r.top); };
+    canvas.onmouseup = () => { drawing = false; captureSignature(); };
+    canvas.onmouseleave = () => { if (drawing) { drawing = false; captureSignature(); } };
+    canvas.ontouchstart = e => { e.preventDefault(); drawing = true; const r = canvas.getBoundingClientRect(), t = e.touches[0]; ctx.beginPath(); ctx.moveTo(t.clientX - r.left, t.clientY - r.top); };
+    canvas.ontouchmove = e => { e.preventDefault(); if (!drawing) return; const r = canvas.getBoundingClientRect(), t = e.touches[0]; draw(t.clientX - r.left, t.clientY - r.top); };
+    canvas.ontouchend = () => { drawing = false; captureSignature(); };
+}
+
+function captureSignature() {
+    if (!canvas) return;
+    if (sigHasInk) { try { STATE.signatureData = canvas.toDataURL('image/png'); } catch(e) {} }
+}
+
+function signatureHasInk() {
+    return !!STATE.signatureData || sigHasInk;
+}
+
+function clearSignature() {
+    if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    sigHasInk = false;
+    STATE.signatureData = '';
+}
+
+// ─────────────── PHONE ROWS (item 15: regular max 2, intl max 2) ───────────────
+function addPhoneRow() {
+    if (STATE.phones.length >= 2) return;
+    STATE.phones.push({ num: '', note: '' });
+    renderForm();
+}
+function addIntlPhoneRow() {
+    if (STATE.intlPhones.length >= 2) return;
+    STATE.intlPhones.push({ num: '', note: '' });
+    renderForm();
+}
+
+// ─────────────── PAYMENT ───────────────
+// Credit-card shekel-conversion sentence (item 20)
+function updatePaymentCardText() {
+    const el = document.getElementById('card-rate-text');
+    if (!el) return;
+    const rate = STATE.shekelRate > 0 ? STATE.shekelRate : '';
+    el.innerHTML = `התשלום בכרטיס אשראי מתבצע בשקלים בלבד באמצעות מערכת הסליקה של חברת GROW. שימו לב: סכומים המוצגים בדולרים יומרו לשקלים לפי שער המרה קבוע של ${rate} ₪ לכל 1 דולר.`;
+}
+
+function selectPayment(method) {
+    STATE.paymentMethod = method;
+    document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('active', 'payment-highlight'));
+    document.getElementById('cash-details')?.classList.add('hidden');
+
+    if (method === 'card') {
+        document.getElementById('pay-card').classList.add('active', 'payment-highlight');
+        // item 9: restore the default "לתשלום עכשיו" when returning to credit card
+        STATE.payNowChoice = 'now';
+        document.querySelectorAll('input[name="pay-now-choice"]').forEach(r => { r.checked = (r.value === 'now'); });
+    } else if (method === 'cash') {
+        document.getElementById('pay-cash').classList.add('active');
+        document.getElementById('cash-details').classList.remove('hidden');
+        // item 9: clear the now/rep selection while cash is chosen
+        STATE.payNowChoice = null;
+        document.querySelectorAll('input[name="pay-now-choice"]').forEach(r => { r.checked = false; });
+        renderAddresses();
+    }
+    updateSubmitButtonText();
+}
+
+function setPayNowChoice(choice) {
+    STATE.payNowChoice = choice;
+    updateSubmitButtonText();
+}
+
+function updateSubmitButtonText() {
+    const btn = document.getElementById('final-submit-btn');
+    if (!btn) return;
+    // Always orange (item 21) — btn-next-big already orange; no background override
+    const repRequested = (STATE.paymentMethod === 'cash') || (STATE.paymentMethod === 'card' && STATE.payNowChoice === 'rep');
+    btn.textContent = repRequested ? 'לחץ כאן ונציג יחזור אליך' : 'המשך לתשלום מאובטח';
+}
+
+// ── Meeting-place addresses (cash; up to 2, optional) ──
+function renderAddresses() {
+    const c = document.getElementById('cash-addresses');
+    if (!c) return;
+    c.innerHTML = STATE.addresses.map((a, i) => `<div class="address-input-group">
+        <input type="text" class="form-input text-xs mb-2" placeholder="כתובת (לדוגמא: רמת בית שמש)" value="${escHtml(a.addr)}"
+            oninput="updateAddress(${i},'addr',this.value)">
+        <input type="text" class="form-input text-xs" placeholder="הערות (לדוגמא: נמצא שם בשעות הערב)" value="${escHtml(a.note)}"
+            oninput="updateAddress(${i},'note',this.value)">
+        <button class="remove-phone-btn mt-2" onclick="event.stopPropagation();removeAddress(${i})">הסר כתובת</button>
+    </div>`).join('');
+}
+function addAddress() {
+    if (STATE.addresses.length >= 2) return;
+    STATE.addresses.push({ addr: '', note: '' });
+    renderAddresses();
+}
+function removeAddress(i) { STATE.addresses.splice(i, 1); renderAddresses(); }
+function updateAddress(i, field, val) { if (STATE.addresses[i]) STATE.addresses[i][field] = val; }
+
+// ─────────────── WEBHOOK SENDER ───────────────
+function postWebhook(url, paramsObj) {
+    const body = new URLSearchParams();
+    Object.keys(paramsObj).forEach(k => body.append(k, paramsObj[k] == null ? '' : String(paramsObj[k])));
+    return fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: body.toString(),
+    });
+}
+
+// All Hebrew keys, underscores instead of spaces (item 19 + item 6 rework)
+function productType() {
+    if (STATE.isDeal) return 'דיל';
+    if (STATE.isRT)   return 'הלוך_וחזור';
+    // one-way — distinguish out vs ret by the single selected flight's direction
+    const f = STATE.selectedFlights && STATE.selectedFlights[0];
+    return (f && f['כיוון'] === 'חזור') ? 'טיסה_חזור_בלבד' : 'טיסה_הלוך_בלבד';
+}
+
+function collectFormData() {
+    // Luggage / trolley counts (item 6)
+    const cnt = (pred) => STATE.passengers.filter(pred).length;
+    const d = {
+        'מזהה_הגשה': STATE.submissionId,
+        'כמות': STATE.totalPassengers,                       // adults + children
+        'סוג_מוצר': productType(),                            // הלוך_וחזור / טיסה_הלוך_בלבד / טיסה_חזור_בלבד / דיל
+        'מספר_דיל': STATE.isDeal ? STATE.dealNum : '',
+        'מזהה_טיסה_הלוך': STATE.outFlightId || '',
+        'מזהה_טיסה_חזור': STATE.retFlightId || '',
+        'מחיר_מהטופס': (STATE.cartTotal != null ? STATE.cartTotal : ''), // cart total
+        'תעריף_שקל_לדולר': STATE.shekelRate,
+        'כתובת_הדף': window.location.href,
+        // Luggage & trolley quantities
+        'כמות_מזוודות_להלוך': STATE.isDeal ? '' : cnt(p => p.outSuitcase),
+        'כמות_מזוודות_לחזור': (STATE.isDeal || !STATE.isRT) ? '' : cnt(p => p.inSuitcase),
+        'כמות_טרולי_להלוך':   STATE.isDeal ? '' : cnt(p => p.outTrolley),
+        'כמות_טרולי_לחזור':   (STATE.isDeal || !STATE.isRT) ? '' : cnt(p => p.inTrolley),
+        // Buyer
+        'שם_פרטי_בעל_ההזמנה': STATE.buyer.fname,
+        'שם_משפחה_בעל_ההזמנה': STATE.buyer.lname,
+        'תעודת_זהות_או_דרכון': STATE.buyer.id,
+        'אימייל': STATE.buyer.email,
+        // Phones — fixed slots 1..2 (item 6)
+        'טלפון_1': STATE.phones[0]?.num || '',
+        'הערת_טלפון_1': STATE.phones[0]?.note || '',
+        'טלפון_2': STATE.phones[1]?.num || '',
+        'הערת_טלפון_2': STATE.phones[1]?.note || '',
+        'טלפון_חול_1': STATE.intlPhones[0]?.num || '',
+        'הערה_טלפון_חול_1': STATE.intlPhones[0]?.note || '',
+        'טלפון_חול_2': STATE.intlPhones[1]?.num || '',
+        'הערה_טלפון_חול_2': STATE.intlPhones[1]?.note || '',
+        // Signature image (item 17)
+        'חתימה_תמונה': STATE.signatureData || '',
+        // Forensic consent (item 16)
+        'אישור_זמן': STATE.consent?.timestamp_iso || '',
+        'אישור_זמן_מקומי': STATE.consent?.timestamp_local || '',
+        'אישור_אזור_זמן': STATE.consent?.timezone || '',
+        'אישור_שפה': STATE.consent?.language || '',
+        'אישור_דפדפן': STATE.consent?.user_agent || '',
+        'אישור_מערכת': STATE.consent?.platform || '',
+        'אישור_מסך': STATE.consent?.screen || '',
+        'אישור_חלון': STATE.consent?.window || '',
+        'אישור_מקור_הפניה': STATE.consent?.referrer || '',
+    };
+    // Passengers as an ARRAY (item 6) — sent as one JSON string under "נוסעים".
+    // צילום_דרכון carries the actual file bytes (base64 data URL), not a file name.
+    const passengers = STATE.passengers.map(pa => ({
+        'שם_פרטי_בעברית': pa.fname || '',
+        'שם_משפחה_בעברית': pa.lname || '',
+        'צילום_דרכון': pa.passportDataUrl || '',
+        'דרכון_מספר': pa.passport.number || '',
+        'דרכון_שם_פרטי': pa.passport.firstName || '',
+        'דרכון_שם_משפחה': pa.passport.lastName || '',
+        'דרכון_אזרחות': pa.passport.citizenship || '',
+        'דרכון_תאריך_לידה': pa.passport.birthDate || '',
+        'דרכון_מקום_לידה': pa.passport.birthPlace || '',
+        'דרכון_תאריך_הוצאה': pa.passport.issueDate || '',
+        'דרכון_תאריך_פקיעה': pa.passport.expiryDate || '',
+    }));
+    d['נוסעים'] = JSON.stringify(passengers);
+    return d;
+}
+
+// Item 19: first send the submission id, then the full form
+async function sendFormWebhooks() {
+    captureSignature();
+    await postWebhook(HOOK.SUBMIT_ID, { 'מזהה_הגשה': STATE.submissionId });
+    await postWebhook(HOOK.FULL_FORM, collectFormData());
+}
+
+// ─────────────── SUBMIT (payment step) ───────────────
+// item 7: do NOT POST. REDIRECT (browser navigation) to the single payment webhook so Make
+// can return the appropriate response/page to the browser. Always the same URL; only the
+// בחירת_תשלום (עכשיו/נציג) + מזהה_הגשה change. Cash meeting-addresses are appended when present.
+function submitOrder() {
+    if (!STATE.paymentMethod) { alert('נא לבחור שיטת תשלום'); return; }
+
+    const repRequested = (STATE.paymentMethod === 'cash') || (STATE.paymentMethod === 'card' && STATE.payNowChoice === 'rep');
+    const choice = repRequested ? 'נציג' : 'עכשיו';
+
+    const btn = document.getElementById('final-submit-btn');
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+
+    const params = new URLSearchParams();
+    params.append('מזהה_הגשה', STATE.submissionId);
+    params.append('בחירת_תשלום', choice);
+    params.append('שיטת_תשלום', STATE.paymentMethod === 'cash' ? 'מזומן_או_העברה' : 'אשראי');
+    if (STATE.paymentMethod === 'cash') {
+        STATE.addresses.forEach((a, i) => {
+            params.append(`כתובת_${i + 1}`, a.addr || '');
+            params.append(`הערת_כתובת_${i + 1}`, a.note || '');
+        });
+    }
+
+    showRedirectingSpinner(repRequested);
+    // Redirect (GET) — Make reads the query params and responds to the browser
+    window.location.href = HOOK.PAY + '?' + params.toString();
+}
+
+function showRedirectingSpinner(repRequested) {
+    const overlay = document.createElement('div');
+    overlay.id = 'processing-overlay';
+    overlay.innerHTML = `<div style="text-align:center;direction:rtl;font-family:'Assistant',sans-serif;">
+        <svg class="recycle-spinner" style="width:42px;height:42px;margin:0 auto 14px;display:block;" viewBox="0 0 24 24" fill="none" stroke="#ff681a" stroke-width="3"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+        <p style="font-size:18px;font-weight:bold;color:var(--dark-blue);">${repRequested ? 'מעבירים אותך — נציג יחזור אליך בהקדם...' : 'מעבירים אותך לתשלום מאובטח...'}</p>
+    </div>`;
+    document.body.appendChild(overlay);
+}
+
+// ─────────────── MOBILE CART ───────────────
+function toggleMobileCart() {
+    if (window.innerWidth <= 1024) {
+        document.getElementById('shopping-cart-sidebar').classList.toggle('is-open');
+    }
+}
+
+window.onclick = function(e) {
+    if (window.innerWidth <= 1024 && !e.target.closest('#shopping-cart-sidebar')) {
+        document.getElementById('shopping-cart-sidebar')?.classList.remove('is-open');
+    }
+};
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

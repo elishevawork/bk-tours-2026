@@ -1,0 +1,1115 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap">
+
+<style>
+/* ============================================================
+   BK TOURS WIDGET – כל הסטיילים ממוקדים ל- #bkt-root
+   ============================================================ */
+
+#bkt-root {
+    --bkt-primary: #ff681a;
+    --bkt-primary-hover: #e65a15;
+    --bkt-dark-blue: #1e3a8a;
+    --bkt-dark: #252941;
+    --bkt-radius: 4px;
+    font-family: 'Assistant', sans-serif;
+    direction: rtl;
+    background-color: #f3f4f6;
+    overflow-x: hidden;
+}
+/* מנגנון צבע כולל — מנטרל ירושה לבנה מאלמנטור */
+#bkt-root * { color: #252941 !important; }
+#bkt-root .bkt-submit-btn,
+#bkt-root .bkt-submit-btn * { color: #ffffff !important; }
+#bkt-root .bkt-pass-confirm { color: #ffffff !important; }
+#bkt-root .bkt-group-submit-btn { color: #ffffff !important; }
+#bkt-root .bkt-hero-text h1 { color: transparent !important; }
+
+/* ---- Hero ---- */
+#bkt-root .bkt-bg-layer {
+    width: 100%;
+    height: 400px;
+    background-image: url('https://bk-tours.com/wp-content/uploads/2026/02/Gemini_Generated_Image_waxz7jwaxz7jwaxz-e1772052506628.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding-top: 60px;
+    padding-right: 10%;
+}
+#bkt-root .bkt-bg-layer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.2), transparent);
+    pointer-events: none;
+}
+
+#bkt-root .bkt-hero-text { text-align: right; z-index: 5; max-width: 800px; position: relative; }
+#bkt-root .bkt-hero-text h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 0;
+    background: linear-gradient(to right, #fff 20%, var(--bkt-primary) 40%, var(--bkt-primary) 60%, #fff 80%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: bkt-shine 4s linear infinite;
+}
+
+/* ---- Widget layout ---- */
+#bkt-root .bkt-widget-root {
+    max-width: 1100px;
+    margin: -100px auto 60px auto;
+    padding: 0 20px;
+    z-index: 10;
+    position: relative;
+}
+
+#bkt-root .bkt-form-column {
+    width: 100%;
+}
+
+/* ---- Card ---- */
+#bkt-root .bkt-card {
+    background: #fff;
+    border-radius: var(--bkt-radius);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+    border: 1px solid #e2e8f0;
+    position: relative;
+    overflow: visible;
+    padding: 32px;
+}
+
+#bkt-root .bkt-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--bkt-dark-blue);
+    margin: 0 0 24px 0;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 12px;
+    text-align: right;
+}
+
+/* ---- Form row ---- */
+#bkt-root .bkt-form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: stretch;
+}
+@media (min-width: 1024px) {
+    #bkt-root .bkt-form-row { flex-direction: row; align-items: flex-end; }
+}
+
+#bkt-root .bkt-field { flex: 1; width: 100%; text-align: right; position: relative; }
+#bkt-root .bkt-field-none { flex: none; }
+
+/* ---- Labels ---- */
+#bkt-root .bkt-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 8px;
+}
+#bkt-root .bkt-label-xs {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #6b7280;
+    margin-bottom: 4px;
+}
+
+/* ---- Disabled state for passengers trigger ---- */
+#bkt-root .bkt-select-trigger.bkt-locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ---- Select trigger ---- */
+#bkt-root .bkt-select-trigger {
+    cursor: pointer;
+    width: 100%;
+    height: 48px;
+    padding: 0 15px;
+    background-color: #f8fafc;
+    border: 1px solid #000 !important;
+    border-radius: var(--bkt-radius);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--bkt-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    font-family: 'Assistant', sans-serif;
+}
+
+/* ---- Dropdown ---- */
+#bkt-root .bkt-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0; right: 0;
+    background: #ffffff !important;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    border: 1px solid #000;
+    border-radius: var(--bkt-radius);
+    z-index: 500;
+    padding: 10px;
+    display: none;
+    margin-top: 5px;
+    color: #252941 !important;
+}
+#bkt-root .bkt-dropdown.bkt-open { display: block; }
+
+/* ---- Loader ---- */
+#bkt-root .bkt-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+#bkt-root .bkt-spin-icon {
+    width: 40px; height: 40px;
+    color: var(--bkt-primary);
+    animation: bkt-spin 1.2s linear infinite;
+}
+
+/* ---- Category items ---- */
+#bkt-root .bkt-cat-item {
+    padding: 12px;
+    cursor: pointer;
+    font-size: 0.875rem !important;
+    font-weight: 700 !important;
+    text-align: right !important;
+    color: #252941 !important;
+    border-bottom: 1px solid #e5e7eb;
+    background-color: #ffffff !important;
+}
+#bkt-root .bkt-cat-item:last-child { border-bottom: none; }
+#bkt-root .bkt-cat-item:hover { background-color: #f9fafb !important; }
+
+/* ---- Passenger counters ---- */
+#bkt-root .bkt-pass-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    text-align: right;
+}
+#bkt-root .bkt-pass-row:last-of-type { margin-bottom: 0; }
+
+#bkt-root .bkt-pass-label { font-size: 0.875rem; font-weight: 700; }
+
+#bkt-root .bkt-counter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #f8fafc;
+    padding: 6px 12px;
+    border: 1px solid #000;
+    border-radius: 50px;
+}
+#bkt-root .bkt-c-btn {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: white;
+    border: 1.5px solid #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    font-family: 'Assistant', sans-serif;
+}
+#bkt-root .bkt-c-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+#bkt-root .bkt-c-val {
+    font-size: 1rem;
+    font-weight: 700;
+    width: 24px;
+    text-align: center;
+}
+#bkt-root .bkt-pass-confirm {
+    width: 100%;
+    margin-top: 16px;
+    background-color: var(--bkt-dark-blue);
+    color: white !important;
+    font-size: 0.75rem;
+    padding: 8px 0;
+    border-radius: var(--bkt-radius);
+    font-weight: 700;
+    border: none !important;
+    cursor: pointer;
+    font-family: 'Assistant', sans-serif;
+}
+#bkt-root .bkt-pass-confirm:hover { opacity: 0.9; }
+
+/* ---- Submit button ---- */
+#bkt-root .bkt-submit-btn {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--bkt-primary) 0%, #ff8a4d 100%);
+    color: white !important;
+    font-weight: 700;
+    height: 48px;
+    padding: 0 40px;
+    border-radius: var(--bkt-radius);
+    transition: transform 0.2s;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 180px;
+    justify-content: center;
+    border: none !important;
+    font-family: 'Assistant', sans-serif;
+    font-size: 1rem;
+}
+#bkt-root .bkt-submit-btn::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -100%;
+    width: 50%; height: 100%;
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%);
+    animation: bkt-scan 2s infinite ease-in-out;
+    pointer-events: none;
+}
+#bkt-root .bkt-submit-btn:hover:not(:disabled) { filter: brightness(0.85); }
+#bkt-root .bkt-submit-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(30%);
+}
+#bkt-root .bkt-submit-btn:disabled::after { animation: none; }
+
+#bkt-root .bkt-btn-spinner {
+    border: 3px solid rgba(255,255,255,0.3);
+    border-top: 3px solid #fff;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    animation: bkt-spin 0.8s linear infinite;
+}
+
+/* ---- Error box ---- */
+#bkt-root .bkt-error-box {
+    margin-top: 16px;
+    padding: 12px;
+    background-color: #fff7ed;
+    color: #9a3412;
+    font-weight: 700;
+    font-size: 0.75rem;
+    border-radius: var(--bkt-radius);
+    text-align: right;
+    border: 1px solid #fed7aa;
+    display: none;
+}
+
+/* ---- Group form ---- */
+#bkt-root .bkt-group-form {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px dashed #e5e7eb;
+    display: none;
+}
+#bkt-root .bkt-group-form > * + * { margin-top: 24px; }
+
+#bkt-root .bkt-radio-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background-color: #f9fafb;
+    padding: 16px;
+    border-radius: var(--bkt-radius);
+}
+#bkt-root .bkt-radio-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: #374151;
+}
+
+#bkt-root .bkt-grid-3 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 768px) { #bkt-root .bkt-grid-3 { grid-template-columns: repeat(3,1fr); } }
+
+#bkt-root .bkt-grid-4 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 768px) { #bkt-root .bkt-grid-4 { grid-template-columns: repeat(2,1fr); } }
+@media (min-width: 1024px) { #bkt-root .bkt-grid-4 { grid-template-columns: repeat(4,1fr); } }
+
+#bkt-root .bkt-input-group { text-align: right; position: relative; }
+#bkt-root .bkt-input {
+    width: 100%;
+    padding: 12px;
+    background: white;
+    border: 1px solid #000 !important;
+    border-radius: var(--bkt-radius);
+    font-size: 0.875rem;
+    font-family: 'Assistant', sans-serif;
+    outline: none;
+    color: var(--bkt-dark);
+    box-sizing: border-box;
+}
+#bkt-root .bkt-input:focus { border-color: var(--bkt-primary) !important; }
+
+#bkt-root .bkt-privacy-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 8px 0;
+}
+#bkt-root .bkt-privacy-label { font-size: 0.75rem; font-weight: 700; color: #374151; cursor: pointer; }
+#bkt-root .bkt-link { color: var(--bkt-primary); text-decoration: underline; }
+#bkt-root .bkt-link:hover { color: var(--bkt-primary-hover); }
+
+#bkt-root .bkt-group-submit-wrap { display: flex; justify-content: center; margin-top: 24px; }
+#bkt-root .bkt-group-submit-btn {
+    background-color: var(--bkt-primary);
+    color: white !important;
+    font-weight: 700;
+    padding: 12px 40px;
+    border-radius: var(--bkt-radius);
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    border: none !important;
+    cursor: pointer;
+    font-family: 'Assistant', sans-serif;
+    font-size: 1rem;
+    transition: filter 0.2s;
+}
+#bkt-root .bkt-group-submit-btn:hover { filter: brightness(0.9); }
+
+/* ---- Reasons section ---- */
+#bkt-root .bkt-reasons {
+    background-color: #f7f8f9;
+    width: 100%;
+    padding: 60px 0;
+    position: relative;
+    z-index: 5;
+}
+#bkt-root .bkt-reasons-inner { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+#bkt-root .bkt-section-header { text-align: center; margin-bottom: 40px; }
+#bkt-root .bkt-section-title { color: var(--bkt-dark); font-size: 32px; margin: 0 0 15px 0; font-weight: 800; }
+#bkt-root .bkt-header-line { width: 60px; height: 4px; background-color: var(--bkt-primary); margin: 0 auto; border-radius: 10px; }
+
+#bkt-root .bkt-reasons-grid { display: grid; grid-template-columns: 1fr; gap: 25px; }
+@media (min-width: 768px) { #bkt-root .bkt-reasons-grid { grid-template-columns: repeat(3,1fr); } }
+
+#bkt-root .bkt-reason-card {
+    background: #fff;
+    padding: 40px 25px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #eef0f2;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+#bkt-root .bkt-reason-card:hover {
+    box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+    transform: translateY(-5px);
+    border-color: var(--bkt-primary);
+}
+#bkt-root .bkt-icon-wrapper {
+    width: 60px; height: 60px;
+    background: #fff5f0;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 5px;
+}
+#bkt-root .bkt-icon-wrapper svg { width: 32px; height: 32px; stroke: var(--bkt-primary); }
+#bkt-root .bkt-reason-card h3 { color: var(--bkt-dark); font-size: 20px; margin: 0; font-weight: 700; }
+
+/* ---- Maintenance box ---- */
+#bkt-root .bkt-maintenance-box {
+    min-height: 400px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    padding: 60px 20px;
+    direction: rtl;
+}
+#bkt-root .bkt-maint-inner {
+    max-width: 600px;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 40px 32px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    font-family: 'Assistant', sans-serif;
+}
+
+/* ---- Animations ---- */
+@keyframes bkt-spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+@keyframes bkt-scan { 0%{left:-150%} 100%{left:150%} }
+@keyframes bkt-shine { to{background-position:200% center} }
+
+/* ---- Mobile ---- */
+@media (max-width: 768px) {
+    #bkt-root .bkt-bg-layer { height: 300px; padding-top: 40px; padding-right: 0; justify-content: center; }
+    #bkt-root .bkt-hero-text { text-align: center; }
+    #bkt-root .bkt-widget-root { margin-top: -40px; }
+}
+</style>
+
+<div id="bkt-root">
+
+    <!-- הודעת תחזוקה – מוצגת במקום הווידג'ט, header/footer נשארים -->
+    <div id="bkt-maintenance-box" class="bkt-maintenance-box">
+        <div class="bkt-maint-inner"></div>
+    </div>
+
+    <!-- כל התוכן הרגיל – נסתר כולו בשורה אחת כשיש תחזוקה -->
+    <div id="bkt-main-content">
+
+    <!-- רקע -->
+    <div class="bkt-bg-layer">
+        <div class="bkt-hero-text">
+            <h1>חיפוש טיסה בקליק אחד</h1>
+        </div>
+    </div>
+
+    <!-- ווידג'ט -->
+    <div class="bkt-widget-root">
+        <div class="bkt-form-column">
+            <div class="bkt-card" id="bkt-main-form">
+                <h2 class="bkt-card-title">פרטי נסיעה ונוסעים</h2>
+
+                <div class="bkt-form-row">
+
+                    <!-- לאן טסים? -->
+                    <div class="bkt-field">
+                        <label class="bkt-label">לאן טסים?</label>
+                        <div class="bkt-select-trigger" id="bkt-cat-trigger">
+                            <span id="bkt-category-display">טוען...</span>
+                            <svg width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <div id="bkt-category-dropdown" class="bkt-dropdown">
+                            <div id="bkt-cat-loader" class="bkt-loader">
+                                <svg class="bkt-spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
+                                    <path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+                                </svg>
+                            </div>
+                            <div id="bkt-cat-content" style="display:none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- נוסעים -->
+                    <div class="bkt-field">
+                        <label class="bkt-label">נוסעים</label>
+                        <div class="bkt-select-trigger bkt-locked" id="bkt-pass-trigger">
+                            <span id="bkt-passengers-summary">1 מבוגרים, 0 ילדים</span>
+                            <svg width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <div id="bkt-pass-dropdown" class="bkt-dropdown">
+                            <div class="bkt-pass-row">
+                                <span class="bkt-pass-label" id="bkt-adults-label">מבוגרים (14+)</span>
+                                <div class="bkt-counter">
+                                    <button class="bkt-c-btn" id="bkt-adults-minus">−</button>
+                                    <span class="bkt-c-val" id="bkt-c-adults">1</span>
+                                    <button class="bkt-c-btn" id="bkt-adults-plus">+</button>
+                                </div>
+                            </div>
+                            <div class="bkt-pass-row">
+                                <span class="bkt-pass-label" id="bkt-children-label">ילדים (2-14)</span>
+                                <div class="bkt-counter">
+                                    <button class="bkt-c-btn" id="bkt-children-minus">−</button>
+                                    <span class="bkt-c-val" id="bkt-c-children">0</span>
+                                    <button class="bkt-c-btn" id="bkt-children-plus">+</button>
+                                </div>
+                            </div>
+                            <div class="bkt-pass-row">
+                                <span class="bkt-pass-label">תינוק 0–2 <span style="font-size:0.65em;font-weight:400;opacity:0.75;">(מגיל 14 יום)</span></span>
+                                <div class="bkt-counter">
+                                    <button class="bkt-c-btn" id="bkt-babies-minus">−</button>
+                                    <span class="bkt-c-val" id="bkt-c-babies">0</span>
+                                    <button class="bkt-c-btn" id="bkt-babies-plus">+</button>
+                                </div>
+                            </div>
+                            <button class="bkt-pass-confirm" id="bkt-pass-confirm">אישור</button>
+                        </div>
+                    </div>
+
+                    <!-- כפתור -->
+                    <div class="bkt-field-none" id="bkt-submit-container">
+                        <button id="bkt-btn-submit" class="bkt-submit-btn" disabled>
+                            <span id="bkt-btn-text">התחל להזמין ›</span>
+                            <div id="bkt-btn-spinner" class="bkt-btn-spinner" style="display:none;"></div>
+                        </button>
+                        <div id="bkt-group-note" style="display:none;font-size:0.7rem;color:#6b7280 !important;text-align:center;margin-top:6px;direction:rtl;line-height:1.4;"></div>
+                    </div>
+
+                </div><!-- .bkt-form-row -->
+
+                <div id="bkt-error-box" class="bkt-error-box"></div>
+
+                <!-- טופס קבוצתי -->
+                <div id="bkt-group-form" class="bkt-group-form">
+                    <div class="bkt-radio-row">
+                        <label class="bkt-radio-label">
+                            <input type="radio" name="bkt-trip-type" value="rt" checked style="accent-color:var(--bkt-primary);"> הלוך וחזור
+                        </label>
+                        <label class="bkt-radio-label">
+                            <input type="radio" name="bkt-trip-type" value="ow" style="accent-color:var(--bkt-primary);"> כיוון אחד
+                        </label>
+                    </div>
+                    <div class="bkt-grid-3">
+                        <div class="bkt-input-group">
+                            <label class="bkt-label-xs">שם מלא</label>
+                            <input type="text" id="bkt-g-fullname" placeholder="ישראל ישראלי" class="bkt-input">
+                        </div>
+                        <div class="bkt-input-group">
+                            <label class="bkt-label-xs">מייל ליצירת קשר</label>
+                            <input type="email" id="bkt-g-email" placeholder="example@mail.com" class="bkt-input">
+                        </div>
+                        <div class="bkt-input-group">
+                            <label class="bkt-label-xs">טלפון</label>
+                            <input type="tel" id="bkt-g-phone" placeholder="050-0000000" class="bkt-input">
+                        </div>
+                    </div>
+                    <div class="bkt-grid-4">
+                        <div class="bkt-input-group">
+                            <label class="bkt-label-xs">מוצא</label>
+                            <input type="text" id="bkt-g-origin" placeholder="לדוגמה: תל אביב" class="bkt-input">
+                        </div>
+                        <div class="bkt-input-group">
+                            <label class="bkt-label-xs">יעד</label>
+                            <input type="text" id="bkt-g-destination" placeholder="לדוגמה: ניו יורק" class="bkt-input">
+                        </div>
+                        <div class="bkt-input-group">
+                            <label class="bkt-label-xs">תאריך יציאה</label>
+                            <input type="date" id="bkt-g-departure" class="bkt-input">
+                        </div>
+                        <div class="bkt-input-group" id="bkt-return-date-container">
+                            <label class="bkt-label-xs">תאריך חזרה</label>
+                            <input type="date" id="bkt-g-return" class="bkt-input">
+                        </div>
+                    </div>
+                    <div class="bkt-privacy-row">
+                        <label class="bkt-privacy-label" for="bkt-privacy-check">
+                            אני מאשר את <a href="https://bk-tours.com/privacy-policy/" target="_blank" class="bkt-link">מדיניות הפרטיות</a> של האתר
+                        </label>
+                        <input type="checkbox" id="bkt-privacy-check" style="width:16px;height:16px;cursor:pointer;accent-color:var(--bkt-primary);">
+                    </div>
+                    <div class="bkt-group-submit-wrap">
+                        <button id="bkt-group-submit-btn" class="bkt-group-submit-btn">שלח בקשה להצעת מחיר</button>
+                    </div>
+                </div><!-- bkt-group-form -->
+
+            </div><!-- bkt-card -->
+        </div><!-- bkt-form-column -->
+    </div><!-- bkt-widget-root -->
+
+    <!-- סקשן סיבות -->
+    <div class="bkt-reasons">
+        <div class="bkt-reasons-inner">
+            <div class="bkt-section-header">
+                <h2 class="bkt-section-title">למה להזמין טיסה דווקא אצלנו?</h2>
+                <div class="bkt-header-line"></div>
+            </div>
+            <div class="bkt-reasons-grid">
+                <div class="bkt-reason-card">
+                    <div class="bkt-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <h3>המחירים הכי טובים</h3>
+                </div>
+                <div class="bkt-reason-card">
+                    <div class="bkt-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <h3>סוכני נסיעות מאנ"ש</h3>
+                </div>
+                <div class="bkt-reason-card">
+                    <div class="bkt-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                    </div>
+                    <h3>יחס אישי לכל נוסע</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div><!-- #bkt-main-content -->
+
+</div><!-- #bkt-root -->
+
+<script>
+(function () {
+    'use strict';
+
+    /* ---- הזרקת CSS לתוך <head> כדי לנצח כל !important חיצוני (כולל Elementor) ---- */
+    (function () {
+        var s = document.createElement('style');
+        s.id = 'bkt-forced-colors';
+        s.textContent =
+            '#bkt-root, #bkt-root * { color: #252941 !important; }\n' +
+            '#bkt-root .bkt-submit-btn, #bkt-root .bkt-submit-btn * { color: #ffffff !important; }\n' +
+            '#bkt-root .bkt-pass-confirm { color: #ffffff !important; }\n' +
+            '#bkt-root .bkt-group-submit-btn { color: #ffffff !important; }\n' +
+            '#bkt-root .bkt-hero-text h1 { color: transparent !important; }';
+        document.head.appendChild(s);
+    }());
+
+    /* ---- מצב ---- */
+    var S = {
+        categoryId: null,
+        categoryName: null,
+        groupCategoryId: null,
+        maxBooking: 0,
+        passengers: { adults: 1, children: 0, babies: 0 }
+    };
+    var catsLoaded = false;
+
+    /* ---- עזרים ---- */
+    function g(id) { return document.getElementById(id); }
+
+    function showError(msg) {
+        var b = g('bkt-error-box');
+        if (!b) return;
+        b.textContent = msg;
+        b.style.display = 'block';
+        setTimeout(function () { b.style.display = 'none'; }, 4000);
+    }
+
+    /* ---- תחזוקה ---- */
+    async function checkMaintenance() {
+        try {
+            var ctrl = new AbortController();
+            var t = setTimeout(function () { ctrl.abort(); }, 6000);
+            var res = await fetch('https://nachman-f0d8e-default-rtdb.firebaseio.com/nachman.json', { signal: ctrl.signal });
+            clearTimeout(t);
+            var data = await res.json();
+            /* מבנה: [ { כיבוי_האתר: { מצב_פעיל_או_תחזוקה, הודעת_תחזוקה } } ] */
+            var settings = (Array.isArray(data) && data[0] && data[0]['כיבוי_האתר'])
+                ? data[0]['כיבוי_האתר']
+                : (data && data['כיבוי_האתר'] ? data['כיבוי_האתר'] : data);
+            if (settings && String(settings['מצב_פעיל_או_תחזוקה']).trim() === 'תחזוקה') {
+                /* מסתיר רק את תוכן הווידג'ט — header/footer של האתר לא נגעים בהם */
+                var mainContent = g('bkt-main-content');
+                if (mainContent) mainContent.style.display = 'none';
+                /* מציג קופסת תחזוקה מרכזית במקום הווידג'ט */
+                var mBox = g('bkt-maintenance-box');
+                if (mBox) {
+                    var inner = mBox.querySelector('.bkt-maint-inner');
+                    if (inner) inner.innerHTML = settings['הודעת_תחזוקה'] || '<p style="font-size:1.4rem;">⚙️ האתר בתחזוקה זמנית. נחזור בקרוב!</p>';
+                    mBox.style.display = 'flex';
+                }
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    /* ---- קטגוריות ---- */
+    async function loadCategories() {
+        var ctrl = new AbortController();
+        var t = setTimeout(function () { ctrl.abort(); }, 8000);
+        try {
+            var res = await fetch('https://a4a4-40e59-default-rtdb.firebaseio.com/.json', { signal: ctrl.signal });
+            clearTimeout(t);
+            var data = await res.json();
+            buildCategories(data);
+        } catch (e) {
+            clearTimeout(t);
+            g('bkt-category-display').textContent = 'בחר מתוך הרשימה...';
+            catsLoaded = true;
+            refreshCatDropdownState();
+        }
+    }
+
+    function buildCategories(data) {
+        var campaignParam = new URLSearchParams(window.location.search).get('Campaign');
+        /* מבנה: [ { קטגוריות: [ { שם_קטגורייה, מזהה_קטגורייה, ... } ] } ] */
+        var all = [];
+        (Array.isArray(data) ? data : Object.values(data || {})).forEach(function (item) {
+            if (item && Array.isArray(item['קטגוריות'])) {
+                item['קטגוריות'].forEach(function (c) { all.push(c); });
+            } else if (item && item['שם_קטגורייה']) {
+                all.push(item);
+            }
+        });
+
+        /* סינון: רק קטגוריות פעילות */
+        all = all.filter(function (c) { return c['פעיל_או_כבוי'] === 'פעיל'; });
+
+        /* מקרה קצה: אין קטגוריות פעילות כלל */
+        if (all.length === 0) {
+            g('bkt-cat-loader').style.display = 'none';
+            g('bkt-cat-content').style.display = 'block';
+            g('bkt-category-display').textContent = 'אין נסיעות קרובות';
+            catsLoaded = true;
+            refreshCatDropdownState();
+            return;
+        }
+
+        var groupCat = all.find(function (c) { return c['שם_קטגורייה'] === 'נסיעות קבוצתיות לאורך השנה'; });
+        if (groupCat) S.groupCategoryId = String(groupCat['מזהה_קטגורייה']);
+
+        var regular = all
+            .filter(function (c) { return c['שם_קטגורייה'] !== 'נסיעות קבוצתיות לאורך השנה'; })
+            .sort(function (a, b) { return (parseInt(a['מספר_שורה']) || 0) - (parseInt(b['מספר_שורה']) || 0); });
+
+        var ordered = groupCat ? regular.concat([groupCat]) : regular;
+
+        var content = g('bkt-cat-content');
+        content.innerHTML = '';
+        ordered.forEach(function (cat) {
+            var div = document.createElement('div');
+            div.className = 'bkt-cat-item';
+            div.setAttribute('style', 'color:#252941 !important;background-color:#ffffff !important;padding:12px;cursor:pointer;font-size:0.875rem;font-weight:700;text-align:right;border-bottom:1px solid #e5e7eb;display:block;');
+            div.textContent = cat['שם_קטגורייה'];
+            div.addEventListener('mouseenter', function () { this.style.backgroundColor = '#f9fafb'; });
+            div.addEventListener('mouseleave', function () { this.style.backgroundColor = '#ffffff'; });
+            div.addEventListener('click', function () { selectCategory(cat, false); });
+            content.appendChild(div);
+        });
+
+        catsLoaded = true;
+
+        /* ברירת מחדל: Campaign > מספר_שורה=2 > "בחר מתוך הרשימה" */
+        var defaultCat = null;
+        if (campaignParam) {
+            defaultCat = ordered.find(function (c) { return String(c['מזהה_קטגורייה']) === campaignParam; });
+        }
+        if (!defaultCat) {
+            defaultCat = ordered.find(function (c) { return parseInt(c['מספר_שורה']) === 2; });
+        }
+
+        if (defaultCat) {
+            selectCategory(defaultCat, true);
+        } else {
+            g('bkt-category-display').textContent = 'בחר מתוך הרשימה';
+        }
+
+        refreshCatDropdownState();
+    }
+
+    function refreshCatDropdownState() {
+        var drop = g('bkt-category-dropdown');
+        if (drop && drop.classList.contains('bkt-open')) {
+            g('bkt-cat-loader').style.display = 'none';
+            g('bkt-cat-content').style.display = 'block';
+        }
+    }
+
+    function selectCategory(cat, silent) {
+        S.categoryId = String(cat['מזהה_קטגורייה']);
+        S.categoryName = cat['שם_קטגורייה'];
+
+        var isGroup = (S.groupCategoryId !== null && S.categoryId === S.groupCategoryId);
+
+        g('bkt-category-display').textContent = cat['שם_קטגורייה'];
+
+        /* שמור מקסימום הזמנה של הקטגורייה */
+        S.maxBooking = parseInt(cat['מקסימום_הזמנה']) || 0;
+
+        /* פתח את שדה הנוסעים לאחר בחירת קטגורייה */
+        var passTrigger = g('bkt-pass-trigger');
+        if (passTrigger) passTrigger.classList.remove('bkt-locked');
+
+        if (isGroup) {
+            S.passengers.adults = 25;
+            S.passengers.children = 0;
+            S.passengers.babies = 0;
+            g('bkt-group-form').style.display = 'block';
+            g('bkt-submit-container').style.display = 'none';
+        } else {
+            S.passengers.adults = 1;
+            S.passengers.children = 0;
+            S.passengers.babies = 0;
+            g('bkt-group-form').style.display = 'none';
+            g('bkt-submit-container').style.display = '';
+            g('bkt-btn-submit').disabled = false;
+        }
+
+        if (!silent) {
+            g('bkt-category-dropdown').classList.remove('bkt-open');
+        }
+
+        updatePassUI();
+        fetchUnaccompaniedAge(S.categoryId);
+    }
+
+    /* ---- גיל ללא ליווי ---- */
+    async function fetchUnaccompaniedAge(categoryId) {
+        var ctrl = new AbortController();
+        var t = setTimeout(function () { ctrl.abort(); }, 8000);
+        try {
+            var results = await Promise.all([
+                fetch('https://a2a2-4dec9-default-rtdb.firebaseio.com/.json', { signal: ctrl.signal }),
+                fetch('https://a5a5-baeba-default-rtdb.firebaseio.com/.json', { signal: ctrl.signal })
+            ]);
+            clearTimeout(t);
+            var a2 = await results[0].json();
+            var a5 = await results[1].json();
+
+            /* A2A2: מבנה [ { טיסות: [ { מזהה_קטגורייה, חברת_תעופה, ... } ] } ]
+               צריך לשטח את המערך הפנימי */
+            var a2rows = [];
+            Object.values(a2 || {}).forEach(function (item) {
+                var flights = item['טיסות'];
+                if (Array.isArray(flights)) {
+                    flights.forEach(function (f) { a2rows.push(f); });
+                }
+            });
+
+            /* A5A5: מבנה [ { הגדרות_כלליות: [ { חברת_תעופה_בעברית, מאיזה_גיל, ... } ] } ]
+               צריך לשטח את המערך הפנימי */
+            var a5rows = [];
+            Object.values(a5 || {}).forEach(function (item) {
+                var settings = item['הגדרות_כלליות'];
+                if (Array.isArray(settings)) {
+                    settings.forEach(function (s) { a5rows.push(s); });
+                }
+            });
+
+            var airlines = new Set(
+                a2rows
+                    .filter(function (f) { return String(f['מזהה_קטגורייה']).trim() === String(categoryId).trim(); })
+                    .map(function (f) { return (f['חברת_תעופה'] || '').trim(); })
+                    .filter(Boolean)
+            );
+
+            var ages = a5rows
+                .filter(function (a) { return airlines.has((a['חברת_תעופה_בעברית'] || '').trim()); })
+                .map(function (a) { return parseInt(a['מאיזה_גיל_אפשר_לטוס_ללא_ליווי']); })
+                .filter(function (n) { return !isNaN(n) && n > 0; });
+
+            setAgeLabels(ages.length > 0 ? Math.max.apply(null, ages) : 14);
+        } catch (e) {
+            clearTimeout(t);
+            setAgeLabels(14);
+        }
+    }
+
+    function setAgeLabels(age) {
+        var al = g('bkt-adults-label');
+        var cl = g('bkt-children-label');
+        if (al) al.textContent = 'מבוגרים (' + age + '+)';
+        if (cl) cl.textContent = 'ילדים (2-' + age + ')';
+    }
+
+    /* ---- Dropdown מנגנון ---- */
+    function openCatDropdown() {
+        closeDrop('bkt-pass-dropdown');
+        var drop = g('bkt-category-dropdown');
+        drop.classList.toggle('bkt-open');
+        if (drop.classList.contains('bkt-open')) {
+            g('bkt-cat-loader').style.display = catsLoaded ? 'none' : 'flex';
+            g('bkt-cat-content').style.display = catsLoaded ? 'block' : 'none';
+        }
+    }
+
+    function openPassDropdown() {
+        closeDrop('bkt-category-dropdown');
+        g('bkt-pass-dropdown').classList.toggle('bkt-open');
+    }
+
+    function closeDrop(id) {
+        var d = g(id);
+        if (d) d.classList.remove('bkt-open');
+    }
+
+    /* ---- נוסעים ---- */
+    function updatePass(type, delta) {
+        if (type === 'adults') {
+            S.passengers.adults = Math.max(1, S.passengers.adults + delta);
+            if (S.passengers.babies > S.passengers.adults) {
+                S.passengers.babies = S.passengers.adults;
+            }
+        } else if (type === 'children') {
+            S.passengers.children = Math.max(0, S.passengers.children + delta);
+        } else if (type === 'babies') {
+            S.passengers.babies = Math.max(0, Math.min(S.passengers.adults, S.passengers.babies + delta));
+        }
+
+        var isGroup = S.groupCategoryId !== null && S.categoryId === S.groupCategoryId;
+        if (isGroup) {
+            var tot = S.passengers.adults + S.passengers.children;
+            if (tot < 25) {
+                if (type === 'adults') S.passengers.adults = Math.max(25 - S.passengers.children, 1);
+                showError('לפחות 25 נוסעים להזמנה קבוצתית.');
+            }
+        }
+        updatePassUI();
+    }
+
+    function updatePassUI() {
+        g('bkt-c-adults').textContent = S.passengers.adults;
+        g('bkt-c-children').textContent = S.passengers.children;
+        g('bkt-c-babies').textContent = S.passengers.babies;
+
+        var txt = S.passengers.adults + ' מבוגרים, ' + S.passengers.children + ' ילדים';
+        if (S.passengers.babies > 0) txt += ', ' + S.passengers.babies + ' תינוק';
+        g('bkt-passengers-summary').textContent = txt;
+
+        var babiesPlus = g('bkt-babies-plus');
+        if (babiesPlus) babiesPlus.disabled = S.passengers.babies >= S.passengers.adults;
+
+        checkGroupThreshold();
+    }
+
+    /* ---- בדיקת מקסימום הזמנה ---- */
+    function checkGroupThreshold() {
+        /* רלוונטי רק לקטגוריות רגילות עם מקסימום מוגדר */
+        if (!S.categoryId || S.categoryId === S.groupCategoryId || !S.maxBooking) return;
+
+        var total = S.passengers.adults + S.passengers.children;
+        var isOver = total > S.maxBooking;
+
+        /* טקסט הכפתור */
+        var btnText = g('bkt-btn-text');
+        if (btnText) btnText.textContent = isOver ? 'בקש הצעת מחיר ›' : 'התחל להזמין ›';
+
+        /* הערה מתחת לכפתור */
+        var note = g('bkt-group-note');
+        if (note) {
+            if (isOver) {
+                note.textContent = '*אנו מציעים תעריפים מיוחדים עבור קבוצות של ' + S.maxBooking + ' או יותר';
+                note.style.display = 'block';
+            } else {
+                note.style.display = 'none';
+            }
+        }
+    }
+
+    /* ---- כפתור התחל להזמין ---- */
+    function handleStart() {
+        if (!S.categoryId) { showError('נא לבחור יעד נסיעה.'); return; }
+
+        var btn = g('bkt-btn-submit');
+        g('bkt-btn-text').style.display = 'none';
+        g('bkt-btn-spinner').style.display = 'inline-block';
+        btn.disabled = true;
+        setTimeout(function () {
+            var p = new URLSearchParams({
+                Campaign: S.categoryId,
+                adult: S.passengers.adults,
+                child: S.passengers.children,
+                baby: S.passengers.babies
+            });
+            window.location.href = 'https://bk-tours.com/חיפוש-טיסה-2/?' + p.toString();
+        }, 1200);
+    }
+
+    function resetBtn() {
+        var btn = g('bkt-btn-submit');
+        if (btn) btn.disabled = !S.categoryId;
+        var t = g('bkt-btn-text'); if (t) t.style.display = '';
+        var s = g('bkt-btn-spinner'); if (s) s.style.display = 'none';
+    }
+
+    /* ---- טופס קבוצתי ---- */
+    async function submitGroupRequest() {
+        var name = (g('bkt-g-fullname') || {}).value || '';
+        var phone = (g('bkt-g-phone') || {}).value || '';
+        var privEl = g('bkt-privacy-check');
+        var tripEl = document.querySelector('input[name="bkt-trip-type"]:checked');
+        if (!name || !phone) { showError('נא למלא שם וטלפון.'); return; }
+        if (!privEl || !privEl.checked) { showError('נא לאשר את מדיניות הפרטיות.'); return; }
+
+        var payload = {
+            'שם מלא': name,
+            'אימייל': (g('bkt-g-email') || {}).value || '',
+            'טלפון': phone,
+            'מוצא': (g('bkt-g-origin') || {}).value || '',
+            'יעד': (g('bkt-g-destination') || {}).value || '',
+            'תאריך יציאה': (g('bkt-g-departure') || {}).value || '',
+            'תאריך חזרה': (tripEl && tripEl.value === 'rt') ? ((g('bkt-g-return') || {}).value || '') : 'כיוון אחד',
+            'מבוגרים': S.passengers.adults,
+            'ילדים': S.passengers.children,
+            'סוג טיסה': (tripEl && tripEl.value === 'rt') ? 'הלוך וחזור' : 'כיוון אחד'
+        };
+
+        var btn = g('bkt-group-submit-btn');
+        var orig = btn.textContent;
+        btn.textContent = 'שולח...'; btn.disabled = true;
+        try {
+            await fetch('https://hook.eu2.make.com/5ecstjc2sy7czlpzlb8zuaodflbd1l5k', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            btn.textContent = 'הבקשה נשלחה!';
+            setTimeout(function () { btn.textContent = orig; btn.disabled = false; }, 3000);
+        } catch (e) {
+            showError('אירעה שגיאה בשליחת הנתונים.');
+            btn.textContent = orig; btn.disabled = false;
+        }
+    }
+
+    /* ---- Wire-up אירועים ---- */
+    g('bkt-cat-trigger').addEventListener('click', function (e) { e.stopPropagation(); openCatDropdown(); });
+    g('bkt-pass-trigger').addEventListener('click', function (e) { e.stopPropagation(); openPassDropdown(); });
+    g('bkt-pass-confirm').addEventListener('click', function (e) { e.stopPropagation(); closeDrop('bkt-pass-dropdown'); });
+    g('bkt-btn-submit').addEventListener('click', handleStart);
+    g('bkt-group-submit-btn').addEventListener('click', submitGroupRequest);
+
+    g('bkt-adults-minus').addEventListener('click', function (e) { e.stopPropagation(); updatePass('adults', -1); });
+    g('bkt-adults-plus').addEventListener('click', function (e) { e.stopPropagation(); updatePass('adults', 1); });
+    g('bkt-children-minus').addEventListener('click', function (e) { e.stopPropagation(); updatePass('children', -1); });
+    g('bkt-children-plus').addEventListener('click', function (e) { e.stopPropagation(); updatePass('children', 1); });
+    g('bkt-babies-minus').addEventListener('click', function (e) { e.stopPropagation(); updatePass('babies', -1); });
+    g('bkt-babies-plus').addEventListener('click', function (e) { e.stopPropagation(); updatePass('babies', 1); });
+
+    document.querySelectorAll('input[name="bkt-trip-type"]').forEach(function (input) {
+        input.addEventListener('change', function (e) {
+            var c = g('bkt-return-date-container');
+            if (c) {
+                c.style.opacity = e.target.value === 'ow' ? '0.3' : '1';
+                c.style.pointerEvents = e.target.value === 'ow' ? 'none' : 'auto';
+            }
+        });
+    });
+
+    window.addEventListener('click', function (e) {
+        if (!e.target.closest('#bkt-cat-trigger') && !e.target.closest('#bkt-category-dropdown')) {
+            closeDrop('bkt-category-dropdown');
+        }
+        if (!e.target.closest('#bkt-pass-trigger') && !e.target.closest('#bkt-pass-dropdown')) {
+            closeDrop('bkt-pass-dropdown');
+        }
+    });
+
+    window.addEventListener('pageshow', resetBtn);
+
+    /* ---- אתחול ---- */
+    (async function init() {
+        var inMaintenance = await checkMaintenance();
+        if (!inMaintenance) {
+            loadCategories();
+        }
+        updatePassUI();
+    }());
+
+}());
+</script>

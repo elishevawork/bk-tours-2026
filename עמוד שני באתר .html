@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>בכבוד טורס - הזמנת טיסה</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap');
+        :root {
+            --header-height: 60px;
+            --primary: #ff681a;
+            --primary-hover: #e65a15;
+            --dark-blue: #252941;
+            --dark-blue-light: #3d4a7a;
+            --bg-gray: #f3f4f6;
+            --radius-small: 4px;
+        }
+        body {
+            margin: 0 !important;
+            padding-top: var(--header-height) !important;
+            background-color: var(--bg-gray);
+            font-family: 'Assistant', sans-serif !important;
+            overflow-x: hidden;
+        }
+        .site-custom-header {
+            position: fixed; top: 0; left: 0; right: 0;
+            height: var(--header-height);
+            background-color: var(--dark-blue);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; z-index: 2000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-links { display: flex; gap: 20px; color: white; font-size: 14px; font-weight: 700; }
+        .header-links a:hover { color: var(--primary); }
+        #flight-widget-root {
+            direction: rtl !important; text-align: right !important;
+            display: none; min-height: calc(100vh - var(--header-height)) !important;
+            width: 100% !important;
+        }
+        #flight-widget-root.show { display: flex !important; }
+        #shopping-cart-sidebar {
+            position: fixed !important; top: var(--header-height) !important; right: 0 !important;
+            width: 280px !important; height: calc(100vh - var(--header-height)) !important;
+            background: #ffffff !important; border-left: 1px solid #e5e7eb !important;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.08) !important; z-index: 900 !important;
+            display: flex !important; flex-direction: column !important; box-sizing: border-box !important;
+            transition: transform 0.3s ease-in-out;
+        }
+        @media (max-width: 1024px) {
+            #shopping-cart-sidebar {
+                width: 100% !important; height: auto !important; max-height: 70vh !important;
+                top: auto !important; bottom: 0 !important; left: 0 !important;
+                border-left: none !important; border-top: 3px solid var(--primary) !important;
+                transform: translateY(calc(100% - 55px));
+                border-radius: 20px 20px 0 0;
+            }
+            #shopping-cart-sidebar.is-open { transform: translateY(0); }
+            #flight-search-main { margin-right: 0 !important; padding-bottom: 80px !important; }
+            .cart-header-box { cursor: pointer; justify-content: space-between !important; padding: 15px 20px !important; }
+            .cart-arrow-icon { transition: transform 0.3s; display: block !important; }
+            #shopping-cart-sidebar.is-open .cart-arrow-icon { transform: rotate(180deg); }
+        }
+        .cart-header-box {
+            background-color: #e5e7eb !important; padding: 15px !important;
+            color: var(--dark-blue); display: flex; align-items: center; gap: 8px; font-weight: bold;
+        }
+        .cart-arrow-icon { display: none; }
+        #flight-search-main {
+            flex: 1 !important; margin-right: 280px !important; padding: 10px !important;
+            display: flex !important; flex-direction: column !important; gap: 15px !important;
+            background-color: var(--bg-gray);
+        }
+        .white-container {
+            background: #ffffff !important; border-radius: var(--radius-small) !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03) !important; border: 1px solid #e2e8f0 !important;
+        }
+        .wizz-stepper { display: flex; align-items: center; justify-content: space-between; padding: 12px 30px; }
+        .wizz-step { display: flex; align-items: center; gap: 8px; color: #94a3b8; font-size: 13px; }
+        .wizz-step.active { color: var(--dark-blue); font-weight: 700; }
+        .date-select-field {
+            background: white; border: 1px solid #475569; padding: 10px 16px;
+            display: flex; align-items: center; justify-content: space-between;
+            cursor: pointer; width: 100%; border-radius: 6px;
+        }
+        .date-dropdown { background: white; border: 1px solid #cbd5e1; display: none; margin-top: 5px; width: 100%; }
+        .active-selection-banner {
+            background-color: #4b5563 !important; color: white !important;
+            padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+            width: 100%; border-radius: 4px 4px 0 0;
+        }
+        .cart-total-box {
+            background-color: var(--dark-blue); padding: 15px; color: white;
+            display: flex; justify-content: space-between; align-items: center; margin-top: auto;
+        }
+        .select-btn {
+            width: 100% !important; background: white !important;
+            border: 1.5px solid #d1d5db !important; color: var(--primary) !important;
+            font-weight: bold !important; border-radius: 4px !important;
+            padding: 10px 8px !important; font-size: 13px !important;
+            cursor: pointer !important; font-family: inherit !important;
+            min-height: 42px !important; box-sizing: border-box !important;
+            transition: background 0.15s, color 0.15s, border-color 0.15s !important;
+            box-shadow: none !important;
+        }
+        .select-btn:hover {
+            background: #fff5f0 !important;
+            border-color: var(--primary) !important;
+            color: var(--primary) !important;
+        }
+        .select-btn.is-selected {
+            background: var(--primary) !important;
+            border-color: var(--primary) !important;
+            color: white !important;
+        }
+        .select-btn.is-selected:hover {
+            background: var(--primary-hover) !important;
+            border-color: var(--primary-hover) !important;
+            color: white !important;
+        }
+        .select-btn-quote { /* same style as select-btn */ }
+        .select-btn:disabled { opacity: 0.4 !important; cursor: not-allowed !important; }
+        /* Next button hover → site blue */
+        #next-step-btn:not(.btn-disabled):hover {
+            background-color: var(--dark-blue) !important;
+            background-image: none !important;
+        }
+        /* Sort bar */
+        .sort-bar { display:flex; align-items:center; gap:14px; font-size:12px; font-weight:bold; color:#64748b; padding:4px 2px 2px; direction:rtl; }
+        .sort-bar label { display:flex; align-items:center; gap:5px; cursor:pointer; user-select:none; }
+        .flash-btn { position: relative; overflow: hidden; }
+        .flash-btn::after {
+            content: ""; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%);
+            animation: scan 3s infinite;
+        }
+        @keyframes scan { 0% { left: -100%; } 100% { left: 150%; } }
+        .recycle-spinner { width: 24px; height: 24px; color: var(--primary); animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .flight-type-grid { display: flex; flex-direction: row; gap: 8px; }
+        .type-card {
+            background: white; border-radius: 50px !important; padding: 4px 14px;
+            cursor: pointer; font-weight: 600; font-size: 13px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e2e8f0;
+        }
+        .type-card.active { background: var(--primary) !important; color: white !important; border-color: var(--primary) !important; }
+        .type-card.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+        .reset-link-inline {
+            display: inline-flex; align-items: center; gap: 4px; color: var(--primary);
+            font-weight: 700; cursor: pointer; border: 1px solid var(--primary);
+            background-color: #ffffff; padding: 6px 14px; border-radius: 4px;
+        }
+        .flight-card { cursor: default; }
+        .flight-card-selected { border: 2px solid var(--primary) !important; background-color: #fff9f5 !important; }
+        .passengers-dropdown {
+            position: absolute; top: 100%; left: 0; right: 0;
+            background: white; box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border: 1px solid #cbd5e1; z-index: 500; padding: 10px; display: none; margin-top: 5px;
+        }
+        .passengers-dropdown.show { display: block; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: flex; flex-direction: column; gap: 10px; }
+        .time-label { font-size: 10px; color: #94a3b8; margin-bottom: -4px; display: block; }
+        .deal-wrapper-new {
+            width: 100%; background: white;
+            border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .deal-header-bar { background-color: var(--dark-blue); color: white; padding: 5px 16px; font-size: 13px; font-weight: bold; }
+        .price-tag-deal { font-size: 28px; font-weight: bold; color: var(--dark-blue); }
+        /* Next button disabled state */
+        #next-step-btn { transition: opacity 0.2s; }
+        #next-step-btn.btn-disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+        /* Announcement banner */
+        .announcement-banner {
+            background: linear-gradient(135deg, #1e3a5f, #2d4f7c);
+            color: white; border-radius: 4px; padding: 10px 16px;
+            display: flex; align-items: center; justify-content: space-between; margin-top: 8px;
+        }
+        /* Out of stock overlay */
+        .oos-overlay {
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(100,116,139,0.08); border: 2px solid #94a3b8 !important;
+        }
+        .oos-badge {
+            background: #64748b; color: white; font-weight: bold;
+            padding: 4px 14px; border-radius: 20px; font-size: 13px;
+        }
+        /* Deal promo */
+        .deal-promo { border: 2px solid #f59e0b !important; background: linear-gradient(to bottom, #fffbeb, white) !important; }
+        .deal-promo .deal-header-bar { background: linear-gradient(135deg, #d97706, #b45309) !important; }
+        /* Price strikethrough */
+        .price-old { text-decoration: line-through; color: #ef4444; font-size: 0.75em; }
+        .price-new { color: #1d4ed8; }
+        /* Maintenance */
+        #maintenance-container {
+            display: none; padding: 40px 20px;
+            background: #f1f5f9; min-height: calc(100vh - 60px); margin-top: 0;
+        }
+        .maintenance-box {
+            max-width: 600px; margin: 0 auto; background: white; border-radius: 12px;
+            padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #e2e8f0;
+        }
+        /* Loading spinner full page */
+        #loading-overlay {
+            display: flex; align-items: center; justify-content: center;
+            min-height: calc(100vh - 60px); width: 100%;
+        }
+        /* ─── POPUP ─── */
+        @keyframes popIn {
+            0% { transform: scale(0.82) translateY(28px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        #announcement-popup-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.48); z-index: 4000;
+            align-items: center; justify-content: center; padding: 16px;
+        }
+        #announcement-popup-box {
+            background: white; border-radius: 18px; padding: 40px 36px 32px;
+            max-width: 460px; width: 100%;
+            box-shadow: 0 28px 70px rgba(0,0,0,0.28);
+            position: relative; text-align: center;
+            animation: popIn 0.38s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        /* ─── QUOTE BANNERS ─── */
+        .quote-warn-banner {
+            background: linear-gradient(135deg,#1e3a5f,#2d6a9f);
+            color: white; border-radius: 8px; padding: 14px 20px;
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+            box-shadow: 0 4px 12px rgba(30,58,95,0.25); margin-bottom: 8px;
+        }
+        /* ─── MOBILE ─── */
+        @media (max-width: 768px) {
+            #shopping-cart-sidebar {
+                width: 100% !important; height: auto !important; max-height: 70vh !important;
+                top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
+                border-left: none !important; border-top: 3px solid var(--primary) !important;
+                transform: translateY(calc(100% - 55px)); border-radius: 20px 20px 0 0;
+            }
+            #shopping-cart-sidebar.is-open { transform: translateY(0); }
+            .cart-arrow-icon { display: block !important; }
+            .cart-header-box { cursor: pointer !important; justify-content: space-between !important; padding: 15px 20px !important; }
+            #flight-search-main { margin-right: 0 !important; padding: 8px 8px 80px 8px !important; }
+            .date-picker-wrap { width: 100% !important; min-width: 0 !important; }
+            .flight-type-grid { flex-wrap: wrap; }
+            #announcement-popup-box { padding: 28px 20px 22px !important; }
+        }
+        @media (max-width: 480px) {
+            .site-custom-header { padding: 0 12px !important; }
+            .header-links { gap: 10px !important; font-size: 12px !important; }
+            .wizz-step:not(.active) { display: none !important; }
+            #next-step-btn { padding: 12px 28px !important; font-size: 16px !important; }
+            .wizz-stepper { padding: 10px 12px !important; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-custom-header">
+    <a href="https://bk-tours.com/" target="_blank" class="flex items-center">
+        <img src="https://bk-tours.com/wp-content/uploads/2025/05/ללא-שם-300-x-100-פיקסל-1.png" alt="לוגו בכבוד טורס" class="h-10 w-auto object-contain" style="max-width:180px;">
+    </a>
+    <nav class="header-links">
+        <a href="https://bk-tours.com/%D7%90%D7%96%D7%95%D7%A8-%D7%90%D7%99%D7%A9%D7%99/">אזור אישי</a>
+        <a href="https://bk-tours.com/contact/" target="_blank">צור קשר</a>
+    </nav>
+</header>
+
+<!-- Loading -->
+<div id="loading-overlay">
+    <svg class="recycle-spinner" style="width:48px;height:48px;" viewBox="0 0 24 24" fill="none" stroke="#ff681a" stroke-width="3"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+</div>
+
+<!-- Maintenance -->
+<div id="maintenance-container">
+    <div class="maintenance-box">
+        <div id="maintenance-message"></div>
+    </div>
+</div>
+
+<!-- Announcement Popup -->
+<div id="announcement-popup-overlay">
+    <div id="announcement-popup-box">
+        <button onclick="closeAnnouncementPopup()" style="position:absolute;top:12px;left:16px;background:none;border:none;font-size:30px;cursor:pointer;color:#94a3b8;line-height:1;font-family:inherit;">×</button>
+        <div style="font-size:17px;font-weight:900;color:var(--dark-blue);margin-bottom:10px;letter-spacing:0.3px;">הודעת מערכת:</div>
+        <div style="width:48px;height:3px;background:linear-gradient(90deg,var(--primary),#ffb347);border-radius:2px;margin:0 auto 18px;"></div>
+        <div id="announcement-popup-text" style="font-size:16px;font-weight:600;color:#1e293b;line-height:1.6;direction:rtl;"></div>
+        <button onclick="closeAnnouncementPopup()" style="margin-top:22px;background:var(--primary);color:white;border:none;padding:10px 36px;border-radius:6px;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit;">הבנתי</button>
+    </div>
+</div>
+
+<!-- Main Widget -->
+<div id="flight-widget-root">
+    <aside id="shopping-cart-sidebar">
+        <div class="cart-header-box" onclick="toggleMobileCart()">
+            <div class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[--primary]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <span>ההזמנה שלך</span>
+            </div>
+            <svg class="cart-arrow-icon h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 15l7-7 7 7"/></svg>
+        </div>
+        <div id="cart-content" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <p id="cart-empty-msg" class="text-xs text-gray-400 italic text-center py-4">בחר טיסה להתחלה</p>
+            <div id="cart-items-list" class="space-y-2"></div>
+        </div>
+        <div class="cart-total-box"><span class="text-xs font-bold uppercase">סה"כ:</span><span id="cart-total-price" class="text-lg font-bold">$ 0.00</span></div>
+    </aside>
+
+    <main id="flight-search-main">
+        <div class="white-container">
+            <div class="wizz-stepper">
+                <div class="wizz-step active"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><span>טיסות ></span></div>
+                <div class="wizz-step"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="7" width="12" height="13" rx="1"/><path d="M9 7V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3"/></svg><span>נוסעים ומטען ></span></div>
+                <div class="wizz-step"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="M2 10h20"/></svg><span>תשלום</span></div>
+            </div>
+        </div>
+
+        <div class="white-container p-4 flex flex-col gap-1 font-bold text-lg">
+            <div class="flex items-center gap-3 flex-wrap">
+                <span id="category-name-display" class="text-[--dark-blue]">טוען...</span>
+                <span class="h-6 w-[1.5px] bg-gray-300 mx-2"></span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <span class="text-[--dark-blue]" id="p-text-dynamic">נוסע אחד</span>
+                <span class="text-[--dark-blue] text-sm font-normal" id="baby-text-dynamic"></span>
+                <div onclick="openSearchView()" class="reset-link-inline mr-auto text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    שנה חיפוש
+                </div>
+            </div>
+        </div>
+
+        <section id="step-flights-view" class="flex flex-col gap-4">
+            <div id="quote-reason-banners"></div>
+            <div class="flight-type-grid">
+                <div id="tab-btn-rt" onclick="switchTab(event,'tab-rt')" class="type-card active">הלוך וחזור</div>
+                <div id="tab-btn-ow" onclick="switchTab(event,'tab-ow')" class="type-card">כיוון אחד</div>
+                <div id="tab-btn-dl" onclick="switchTab(event,'tab-dl')" class="type-card">דילים מיוחדים</div>
+            </div>
+
+            <div id="flight-results-area" class="flex flex-col gap-8">
+                <!-- Tab: הלוך וחזור -->
+                <div id="tab-rt" class="tab-pane active">
+                    <div class="flex flex-col gap-6">
+                        <!-- Outbound section — always visible -->
+                        <div class="white-container overflow-hidden">
+                            <div class="active-selection-banner">בחר טיסה הלוך <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg></div>
+                            <div class="p-4">
+                                <div class="date-picker-wrap w-1/4 min-w-[280px]">
+                                    <label class="block text-sm font-bold text-gray-700 mb-1">בחר תאריך לטיסה הלוך</label>
+                                    <div class="date-select-field" onclick="triggerDateSpinner('out')">
+                                        <span id="text-field-out" class="placeholder-text text-gray-400 text-sm">בחר מתוך הרשימה</span>
+                                        <div id="spinner-out" class="hidden"><svg class="recycle-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M12 2v4m0 12v4"/></svg></div>
+                                        <svg id="arrow-out" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                    </div>
+                                    <div id="drop-out" class="date-dropdown"></div>
+                                </div>
+                                <div class="sort-bar hidden" id="sort-out">
+                                    <span>מיון לפי:</span>
+                                    <label><input type="radio" name="sort-out" value="date" checked onchange="setDirSort('out','date')"> תאריך</label>
+                                    <label><input type="radio" name="sort-out" value="price" onchange="setDirSort('out','price')"> מחיר</label>
+                                </div>
+                                <div id="flights-out-list" class="mt-4 flex flex-col gap-6"></div>
+                            </div>
+                        </div>
+                        <!-- Return section — always visible -->
+                        <div class="white-container overflow-hidden">
+                            <div class="active-selection-banner">בחר טיסה חזור <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg></div>
+                            <div class="p-4">
+                                <div class="date-picker-wrap w-1/4 min-w-[280px]">
+                                    <label class="block text-sm font-bold text-gray-700 mb-1">בחר תאריך לטיסה חזור</label>
+                                    <div class="date-select-field" onclick="triggerDateSpinner('ret')">
+                                        <span id="text-field-ret" class="placeholder-text text-gray-400 text-sm">בחר מתוך הרשימה</span>
+                                        <div id="spinner-ret" class="hidden"><svg class="recycle-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M12 2v4m0 12v4"/></svg></div>
+                                        <svg id="arrow-ret" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                    </div>
+                                    <div id="drop-ret" class="date-dropdown"></div>
+                                </div>
+                                <div class="sort-bar hidden" id="sort-ret">
+                                    <span>מיון לפי:</span>
+                                    <label><input type="radio" name="sort-ret" value="date" checked onchange="setDirSort('ret','date')"> תאריך</label>
+                                    <label><input type="radio" name="sort-ret" value="price" onchange="setDirSort('ret','price')"> מחיר</label>
+                                </div>
+                                <div id="flights-ret-list" class="mt-4 flex flex-col gap-6"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: כיוון אחד -->
+                <div id="tab-ow" class="tab-pane">
+                    <div class="white-container p-6 space-y-4">
+                        <p class="font-bold text-sm text-gray-700">באיזה כיוון תרצו לנסוע?</p>
+                        <div id="ow-direction-options" class="flex gap-4"></div>
+                        <div id="ow-dynamic-fields"></div>
+                    </div>
+                </div>
+
+                <!-- Tab: דילים מיוחדים -->
+                <div id="tab-dl" class="tab-pane">
+                    <div class="sort-bar">
+                        <label><input type="checkbox" id="deal-sort-chk" onchange="setDealSort(this.checked)"> מיון לפי מחיר</label>
+                    </div>
+                    <div id="deals-list" class="flex flex-col gap-6"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-start mt-12 mb-20 gap-4 flex-row-reverse">
+                <button id="next-step-btn" onclick="handleNextStep()" class="btn-disabled bg-[--primary] text-white font-bold py-3 px-16 rounded-[4px] shadow-lg text-lg">הבא</button>
+                <div class="bg-white p-3 rounded shadow-sm border border-gray-100 mr-auto">
+                    <p class="text-[12px] text-gray-600 m-0"><strong>חשוב לדעת:</strong> כל הזמנה באתר עוברת בדיקה ע"י סוכן נסיעות מקצועי טרם האישור הסופי!</p>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+// ─────────────── FIREBASE URLs ───────────────
+const FB = {
+    A0A0: 'https://nachman-f0d8e-default-rtdb.firebaseio.com/nachman.json',
+    A4A4: 'https://a4a4-40e59-default-rtdb.firebaseio.com/.json',
+    A2A2: 'https://a2a2-4dec9-default-rtdb.firebaseio.com/.json',
+    A5A5: 'https://a5a5-baeba-default-rtdb.firebaseio.com/.json',
+    A3A3: 'https://a3a3-2b272-default-rtdb.firebaseio.com/.json',
+};
+
+const REDIRECT_SEARCH = 'https://bk-tours.com/%D7%97%D7%99%D7%A4%D7%95%D7%A9-%D7%98%D7%99%D7%A1%D7%94/';
+const REDIRECT_PSGR   = 'https://bk-tours.com/%D7%A0%D7%95%D7%A1%D7%A2%D7%99%D7%9D-%D7%95%D7%9E%D7%98%D7%A2%D7%9F/';
+const REDIRECT_QUOTE  = 'https://bk-tours.com/%d7%94%d7%a6%d7%a2%d7%aa-%d7%9e%d7%97%d7%99%d7%a8/';
+
+// ─────────────── APP STATE ───────────────
+const APP = {
+    params: { campaign: '', adults: 1, children: 0, babies: 0 },
+    category: null,
+    allFlights: [],   // all from A2A2 (for deal lookups)
+    flights: [],      // active + matching category
+    airlines: [],
+    deals: [],
+    selectedOut: null,
+    selectedRet: null,
+    selectedDeal: null,
+    outDate: null,
+    retDate: null,
+    owMode: null,
+    owDate: null,
+    activeTab: 'tab-rt',
+    priceAsQ: false,              // show ? instead of price
+    priceAsQ_maxOrder: false,     // reason: too many passengers
+    priceAsQ_baby: false,         // reason: baby in booking
+    hasRTBoth: false,             // both out+ret RT flights exist
+    dateOptions: { out: [], ret: [], ow: [] }, // safe lookup by leuzi key
+    flightSort: 'date',           // legacy (kept for safety)
+    outSort: 'date',              // per-direction sort: 'date' | 'price'
+    retSort: 'date',
+    owSort: 'date',
+    dealSort: false,              // false = original order, true = by price asc
+};
+
+// ─────────────── HELPERS ───────────────
+async function fetchJSON(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('fetch failed: ' + url);
+    return r.json();
+}
+
+function flatFB(arr, key) {
+    if (!Array.isArray(arr)) return [];
+    return arr.flatMap(o => (o && o[key]) ? o[key] : []);
+}
+
+function parseDate(s) {
+    if (!s) return new Date(0);
+    const c = String(s).replace(/\./g, '/');
+    const p = c.split('/');
+    if (p.length === 3) return new Date(+p[2], +p[1] - 1, +p[0]);
+    return new Date(0);
+}
+
+function isPromo(f) { return f['מחיר_מבצע'] && +f['מחיר_מבצע'] !== 0; }
+function basePrice(f) { return isPromo(f) ? +f['מחיר_מבצע'] : +f['מחיר_בסיס']; }
+
+function totalInventory(f) {
+    return (+f['מלאי_ללא_כבודה'] || 0) + (+f['מלאי_כולל_טרולי'] || 0) +
+           (+f['מלאי_כולל_מזוודה'] || 0) + (+f['מלאי_כולל_מזוודה_וטרולי'] || 0);
+}
+
+function passengerCount() { return APP.params.adults + APP.params.children; }
+
+function getAirlineInfo(hebrewName) {
+    return APP.airlines.find(a => a['חברת_תעופה_בעברית'] === hebrewName) || null;
+}
+
+function priceDisplay(amount, multiply) {
+    if (APP.priceAsQ) return '<span class="text-2xl font-bold">?</span>';
+    const total = amount * (multiply ? passengerCount() : 1);
+    return `<span class="text-2xl font-bold text-slate-800">$${total}</span>`;
+}
+
+// Inventory for deal linked fields
+function linkedInventory(flight, linkedStr) {
+    if (!flight || !linkedStr) return 0;
+    const MAP = {
+        'ללא כבודה': 'מלאי_ללא_כבודה',
+        'כולל טרולי': 'מלאי_כולל_טרולי',
+        'כולל מזוודה': 'מלאי_כולל_מזוודה',
+        'כולל טרולי ומזוודה': 'מלאי_כולל_מזוודה_וטרולי',
+        'מלאי כולל מזוודה': 'מלאי_כולל_מזוודה',
+        'מלאי כולל טרולי': 'מלאי_כולל_טרולי',
+        'מלאי ללא כבודה': 'מלאי_ללא_כבודה',
+    };
+    let total = 0;
+    linkedStr.split(',').forEach(part => {
+        const key = MAP[part.trim()];
+        if (key) total += +flight[key] || 0;
+    });
+    return total;
+}
+
+function showError(msg) {
+    document.getElementById('loading-overlay').style.display = 'none';
+    document.getElementById('flight-widget-root').style.display = 'none';
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 60px);width:100%;';
+    wrap.innerHTML = `<div style="background:white;border-radius:12px;padding:40px;box-shadow:0 4px 20px rgba(0,0,0,0.1);border:1px solid #e2e8f0;max-width:500px;text-align:center;">
+        <div style="font-size:40px;margin-bottom:16px;">⚠️</div>
+        <p style="font-size:18px;font-weight:bold;color:#dc2626;margin-bottom:8px;">${msg || 'שגיאה'}</p>
+        <p style="font-size:14px;color:#64748b;">המערכת מבצעת הפנייה מחדש לעמוד הקודם...</p>
+    </div>`;
+    document.body.appendChild(wrap);
+    setTimeout(() => { window.location.href = REDIRECT_SEARCH; }, 3000);
+}
+
+// ─────────────── INIT ───────────────
+async function init() {
+    const p = new URLSearchParams(window.location.search);
+    const campaign  = p.get('Campaign') || p.get('campaign') || '';
+    const adults    = Math.max(0, parseInt(p.get('adult')) || 1);
+    const children  = Math.max(0, parseInt(p.get('child')) || 0);
+    const babies    = Math.max(0, parseInt(p.get('baby'))  || 0);
+    APP.params = { campaign, adults, children, babies };
+
+    // Fetch EVERYTHING in parallel (speed fix — A0A0 was a separate sequential round-trip before)
+    let a0, a4, a2, a5, a3;
+    try {
+        [a0, a4, a2, a5, a3] = await Promise.all([
+            fetchJSON(FB.A0A0).catch(() => null),
+            fetchJSON(FB.A4A4), fetchJSON(FB.A2A2),
+            fetchJSON(FB.A5A5), fetchJSON(FB.A3A3),
+        ]);
+    } catch(e) {
+        showError('שגיאה בטעינת נתונים');
+        return;
+    }
+
+    // Maintenance check (uses already-fetched A0A0)
+    try {
+        const mo = (Array.isArray(a0) ? a0[0] : a0)?.['כיבוי_האתר'];
+        if (mo && mo['מצב_פעיל_או_תחזוקה'] === 'תחזוקה') {
+            document.getElementById('loading-overlay').style.display = 'none';
+            document.getElementById('maintenance-message').innerHTML = mo['הודעת_תחזוקה'] || '';
+            document.getElementById('maintenance-container').style.display = 'block';
+            return;
+        }
+    } catch(e) { /* continue if maintenance check fails */ }
+
+    // Validate babies
+    if (babies > adults) {
+        showError('שגיאה - המערכת מבצעת הפנייה מחדש לעמוד הקודם');
+        return;
+    }
+
+    // Find category
+    const allCats = flatFB(a4, 'קטגוריות');
+    const cat = allCats.find(c => c['מזהה_קטגורייה'] === campaign);
+    if (!cat || cat['פעיל_או_כבוי'] === 'כבוי') {
+        showError('שגיאה - המערכת מבצעת הפנייה מחדש לעמוד הקודם');
+        return;
+    }
+    APP.category = cat;
+    APP.priceAsQ_maxOrder = passengerCount() > (+cat['מקסימום_הזמנה'] || 999);
+    APP.priceAsQ_baby = babies > 0;
+    APP.priceAsQ = APP.priceAsQ_maxOrder || APP.priceAsQ_baby;
+
+    // Flights
+    APP.allFlights = flatFB(a2, 'טיסות');
+    APP.flights = APP.allFlights.filter(f =>
+        f['מזהה_קטגורייה'] === campaign && f['האם_הטיסה_פעילה'] === 'כן'
+    );
+
+    // Airlines & Deals
+    APP.airlines = flatFB(a5, 'הגדרות_כלליות');
+    APP.deals = flatFB(a3, 'דילים')
+        .filter(d => d['מזהה_קטגורייה'] === campaign && d['דיל_פעיל_או_כבוי'] === 'פעיל')
+        .sort((a, b) => (+a['מספר_שורה'] || 0) - (+b['מספר_שורה'] || 0));
+
+    // Check RT availability
+    const hasOut = APP.flights.some(f => f['כיוון'] === 'הלוך');
+    const hasRet = APP.flights.some(f => f['כיוון'] === 'חזור');
+    APP.hasRTBoth = hasOut && hasRet;
+
+    // Show widget
+    document.getElementById('loading-overlay').style.display = 'none';
+    document.getElementById('flight-widget-root').classList.add('show');
+
+    setupUI();
+}
+
+// ─────────────── UI SETUP ───────────────
+function setupUI() {
+    const cat = APP.category;
+
+    // Category name
+    document.getElementById('category-name-display').textContent = cat['שם_קטגורייה'] || '';
+
+    // Passenger display
+    updatePassengerDisplay();
+
+    // Announcement popup (fires after 2.5s)
+    const headline = cat['כותרת_ראשית_לקטגורייה'];
+    if (headline && headline.trim()) {
+        document.getElementById('announcement-popup-text').textContent = headline;
+        setTimeout(() => {
+            const ov = document.getElementById('announcement-popup-overlay');
+            ov.style.display = 'flex';
+        }, 2500);
+    }
+
+    // Quote reason banners (global, prominent)
+    const bDiv = document.getElementById('quote-reason-banners');
+    if (bDiv) {
+        let bHtml = '';
+        if (APP.priceAsQ_maxOrder) {
+            const total = passengerCount();
+            bHtml += `<div class="quote-warn-banner">
+                <div>
+                    <div style="font-size:14px;font-weight:bold;margin-bottom:6px;">👥 הזמנה קבוצתית — תעריף מיוחד</div>
+                    <div style="font-size:12px;line-height:1.6;opacity:0.92;">אנו מציעים תעריפים מיוחדים לקבוצות של ${total} נוסעים או יותר. לצורך בדיקת הזמינות והמחירים, יש לבחור תחילה את הטיסות המבוקשות. לאחר קבלת הפרטים, נבדוק עבורכם את האפשרויות ונחזור אליכם בהקדם עם הצעה אטרקטיבית ומשתלמת.</div>
+                </div>
+                <button onclick="this.closest('.quote-warn-banner').remove()" style="background:none;border:none;color:rgba(255,255,255,0.7);font-size:22px;cursor:pointer;flex-shrink:0;line-height:1;padding:0 4px;">×</button>
+            </div>`;
+        }
+        if (APP.priceAsQ_baby) {
+            bHtml += `<div class="quote-warn-banner" style="background:linear-gradient(135deg,#1e4d5f,#2d7a6a);">
+                <div>
+                    <div style="font-size:14px;font-weight:bold;margin-bottom:6px;">👶 הזמנה הכוללת תינוק</div>
+                    <div style="font-size:12px;line-height:1.6;opacity:0.92;">שימו לב: בהזמנות הכוללות תינוק מתחת לגיל שנתיים לא ניתן להשלים את ההזמנה באופן מקוון. יש לבחור את הטיסות המבוקשות ולשלוח את הבקשה. אחד מנציגינו יבדוק את פרטי ההזמנה ויחזור אליכם בהקדם.</div>
+                </div>
+                <button onclick="this.closest('.quote-warn-banner').remove()" style="background:none;border:none;color:rgba(255,255,255,0.7);font-size:22px;cursor:pointer;flex-shrink:0;line-height:1;padding:0 4px;">×</button>
+            </div>`;
+        }
+        bDiv.innerHTML = bHtml;
+    }
+
+    // Tabs: disable RT if only one direction
+    if (!APP.hasRTBoth) {
+        document.getElementById('tab-btn-rt').classList.add('disabled');
+    }
+
+    // Default tab
+    let defaultTab = 'tab-rt';
+    if (!APP.hasRTBoth) {
+        defaultTab = 'tab-ow';
+    } else {
+        const def = cat['מה_לפתוח_ברירת_מחדל'];
+        if (def === 'כיוון אחד') defaultTab = 'tab-ow';
+        else if (def === 'דילים') defaultTab = 'tab-dl';
+        else defaultTab = 'tab-rt';
+    }
+
+    // Activate default tab
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-btn-' + defaultTab.replace('tab-', '')).classList.add('active');
+    document.getElementById(defaultTab).classList.add('active');
+    APP.activeTab = defaultTab;
+
+    // Build date dropdowns
+    buildDateDropdown('out', 'הלוך', 'drop-out');
+    buildDateDropdown('ret', 'חזור', 'drop-ret');
+
+    // One-way direction options
+    buildOwDirectionOptions();
+
+    // Render deals
+    renderDeals();
+
+    updateCart();
+    updateNextButton();
+}
+
+function updatePassengerDisplay() {
+    const total = passengerCount();
+    document.getElementById('p-text-dynamic').textContent = total === 1 ? 'נוסע אחד' : `${total} נוסעים`;
+    const b = APP.params.babies;
+    const babyEl = document.getElementById('baby-text-dynamic');
+    if (b === 0) {
+        babyEl.textContent = '';
+    } else if (b === 1) {
+        babyEl.textContent = '+תינוק אחד';
+    } else {
+        babyEl.textContent = `+${b} תינוקות`;
+    }
+}
+
+// ─────────────── DATE DROPDOWNS ───────────────
+function buildDatesArray(flights) {
+    const seen = {};
+    const dates = [];
+    flights.forEach(f => {
+        const leuzi = f['תאריך_לועזי'];
+        if (!leuzi || seen[leuzi]) return;
+        seen[leuzi] = true;
+        dates.push({ leuzi, ivri: f['תאריך_עברי'] || '', yom: f['יום'] || '', d: parseDate(leuzi) });
+    });
+    return dates.sort((a, b) => a.d - b.d);
+}
+
+function buildDateDropdown(side, direction, dropId) {
+    const flights = APP.flights.filter(f => f['כיוון'] === direction);
+    const dates = buildDatesArray(flights);
+    APP.dateOptions[side] = dates;
+
+    const drop = document.getElementById(dropId);
+    if (!drop) return;
+    // Only pass leuzi (safe string, no quotes) in onclick — look up yom/ivri from APP.dateOptions
+    drop.innerHTML = dates.map(dt =>
+        `<div class="p-4 border-b hover:bg-gray-50 cursor-pointer text-sm"
+              onclick="selectDate('${side}','${dt.leuzi}')">
+             יום ${dt.yom} | ${dt.leuzi} | ${dt.ivri}
+         </div>`
+    ).join('');
+}
+
+function buildOwDateDropdown(mode, dropId) {
+    // mode is 'out'/'ret' — convert to Hebrew direction
+    const dir = mode === 'out' ? 'הלוך' : 'חזור';
+    const flights = APP.flights.filter(f => f['כיוון'] === dir && f['האם_ניתן_לקנות_כיוון_אחד'] === 'כן');
+    const dates = buildDatesArray(flights);
+    APP.dateOptions.ow = dates;
+
+    const drop = document.getElementById(dropId);
+    if (!drop) return;
+    drop.innerHTML = dates.map(dt =>
+        `<div class="p-4 border-b hover:bg-gray-50 cursor-pointer text-sm"
+              onclick="selectDateOW('${mode}','${dt.leuzi}')">
+             יום ${dt.yom} | ${dt.leuzi} | ${dt.ivri}
+         </div>`
+    ).join('');
+}
+
+// ─────────────── ONE-WAY DIRECTIONS ───────────────
+function buildOwDirectionOptions() {
+    const hasOut = APP.flights.some(f => f['כיוון'] === 'הלוך' && f['האם_ניתן_לקנות_כיוון_אחד'] === 'כן');
+    const hasRet = APP.flights.some(f => f['כיוון'] === 'חזור' && f['האם_ניתן_לקנות_כיוון_אחד'] === 'כן');
+    const cont = document.getElementById('ow-direction-options');
+    if (!cont) return;
+    let html = '';
+    if (hasOut) html += `<label class="flex items-center gap-2 p-3 border rounded cursor-pointer" onclick="selectOneWayMode('out')">
+        <input type="radio" name="ow_dir" value="out"> טיסת הלוך בלבד</label>`;
+    if (hasRet) html += `<label class="flex items-center gap-2 p-3 border rounded cursor-pointer" onclick="selectOneWayMode('ret')">
+        <input type="radio" name="ow_dir" value="ret"> טיסת חזור בלבד</label>`;
+    cont.innerHTML = html;
+}
+
+// ─────────────── TAB SWITCHING ───────────────
+window.switchTab = function(e, tabId) {
+    if (e.currentTarget.classList.contains('disabled')) return;
+    APP.selectedOut = null; APP.selectedRet = null; APP.selectedDeal = null;
+    APP.outDate = null; APP.retDate = null; APP.owMode = null; APP.owDate = null;
+
+    document.querySelectorAll('.date-dropdown').forEach(d => d.style.display = 'none');
+
+    // Reset RT date text fields and flight lists
+    ['out', 'ret'].forEach(side => {
+        const tf = document.getElementById('text-field-' + side);
+        if (tf) { tf.textContent = 'בחר מתוך הרשימה'; tf.className = 'placeholder-text text-gray-400 text-sm'; }
+        const fl = document.getElementById('flights-' + side + '-list');
+        if (fl) fl.innerHTML = '';
+    });
+
+    // Reset OW radio buttons when switching back to כיוון אחד
+    document.querySelectorAll('#ow-direction-options input[type="radio"]').forEach(r => r.checked = false);
+    const owFields = document.getElementById('ow-dynamic-fields');
+    if (owFields) owFields.innerHTML = '';
+
+    // Reset deal buttons
+    document.querySelectorAll('.deal-add-btn').forEach(b => {
+        b.textContent = b.dataset.lbl || 'הוסף לסל';
+        b.classList.remove('is-selected');
+    });
+
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    e.currentTarget.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+    APP.activeTab = tabId;
+    updateCart();
+    updateNextButton();
+};
+
+// ─────────────── DATE SELECTION ───────────────
+function triggerDateSpinner(side) {
+    const spin = document.getElementById('spinner-' + side);
+    const arrow = document.getElementById('arrow-' + side);
+    const drop = document.getElementById('drop-' + side);
+    if (!spin || !arrow || !drop) return;
+    spin.classList.remove('hidden'); arrow.classList.add('hidden');
+    setTimeout(() => {
+        spin.classList.add('hidden'); arrow.classList.remove('hidden');
+        drop.style.display = drop.style.display === 'block' ? 'none' : 'block';
+    }, 600);
+}
+
+function selectDate(side, leuzi) {
+    // Look up full date info from stored options (avoids quote issues in onclick)
+    const dateInfo = APP.dateOptions[side].find(d => d.leuzi === leuzi) || { leuzi, yom: '', ivri: '' };
+    const tf = document.getElementById('text-field-' + side);
+    if (tf) {
+        tf.textContent = `יום ${dateInfo.yom} | ${dateInfo.leuzi} | ${dateInfo.ivri}`;
+        tf.className = 'text-sm font-medium';
+    }
+    const drop = document.getElementById('drop-' + side);
+    if (drop) drop.style.display = 'none';
+
+    // Changing a date clears ONLY that direction's selection (the other stays)
+    if (side === 'out') {
+        APP.outDate = dateInfo;
+        APP.selectedOut = null;
+    } else {
+        APP.retDate = dateInfo;
+        APP.selectedRet = null;
+    }
+
+    // Reveal the per-direction sort bar now that a date is chosen (item 1)
+    document.getElementById('sort-' + side)?.classList.remove('hidden');
+
+    // Render flight list for the changed direction only
+    const listId = side === 'out' ? 'flights-out-list' : 'flights-ret-list';
+    renderFlightList(side, dateInfo.leuzi, listId, false);
+
+    updateCart();
+    updateNextButton();
+}
+
+function selectDateOW(mode, leuzi) {
+    const dateInfo = APP.dateOptions.ow.find(d => d.leuzi === leuzi) || { leuzi, yom: '', ivri: '' };
+    APP.owDate = dateInfo;
+    const tf = document.getElementById('text-field-ow');
+    if (tf) { tf.textContent = `יום ${dateInfo.yom} | ${dateInfo.leuzi} | ${dateInfo.ivri}`; tf.className = 'text-sm font-medium'; }
+    const drop = document.getElementById('drop-ow');
+    if (drop) drop.style.display = 'none';
+    document.getElementById('sort-ow')?.classList.remove('hidden');
+    renderFlightList(mode === 'out' ? 'out' : 'ret', leuzi, 'flights-ow-list', true);
+}
+
+// ─────────────── ONE-WAY MODE ───────────────
+function selectOneWayMode(dir) {
+    APP.owMode = dir;
+    APP.selectedOut = null; APP.selectedRet = null;
+    APP.owDate = null;
+    updateCart(); updateNextButton();
+
+    const area = document.getElementById('ow-dynamic-fields');
+    if (!area) return;
+    const label = dir === 'out' ? 'הלוך' : 'חזור';
+    APP.owSort = 'date';
+    area.innerHTML = `<div class="pt-4 space-y-6">
+        <div class="date-picker-wrap w-1/4 min-w-[280px]">
+            <label class="block text-sm font-bold text-gray-700 mb-1">בחר תאריך לטיסה ${label} בלבד</label>
+            <div class="date-select-field" onclick="triggerOWSpinner()">
+                <span id="text-field-ow" class="placeholder-text text-gray-400 text-sm">בחר מתוך הרשימה</span>
+                <div id="spinner-ow" class="hidden"><svg class="recycle-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M12 2v4m0 12v4"/></svg></div>
+                <svg id="arrow-ow" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div id="drop-ow" class="date-dropdown"></div>
+        </div>
+        <div class="sort-bar hidden" id="sort-ow">
+            <span>מיון לפי:</span>
+            <label><input type="radio" name="sort-ow" value="date" checked onchange="setDirSort('ow','date')"> תאריך</label>
+            <label><input type="radio" name="sort-ow" value="price" onchange="setDirSort('ow','price')"> מחיר</label>
+        </div>
+        <div id="area-ow" class="hidden">
+            <div class="active-selection-banner">בחר טיסה ${label} <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg></div>
+            <div id="flights-ow-list" class="mt-1 flex flex-col gap-6"></div>
+        </div>
+    </div>`;
+    buildOwDateDropdown(dir, 'drop-ow');
+}
+
+function triggerOWSpinner() {
+    const spin = document.getElementById('spinner-ow');
+    const arrow = document.getElementById('arrow-ow');
+    const drop = document.getElementById('drop-ow');
+    if (!spin || !arrow || !drop) return;
+    spin.classList.remove('hidden'); arrow.classList.add('hidden');
+    setTimeout(() => {
+        spin.classList.add('hidden'); arrow.classList.remove('hidden');
+        drop.style.display = drop.style.display === 'block' ? 'none' : 'block';
+    }, 600);
+}
+
+// ─────────────── FLIGHT LIST RENDERING ───────────────
+function renderFlightList(direction, dateLeuzi, containerId, isOW) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = `<div class="p-8 text-center"><svg class="recycle-spinner mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M12 2v4m0 12v4"/></svg></div>`;
+
+    const dir = (direction === 'out') ? 'הלוך' : 'חזור';
+    let flights = APP.flights.filter(f => f['כיוון'] === dir && f['תאריך_לועזי'] === dateLeuzi);
+    if (isOW) flights = flights.filter(f => f['האם_ניתן_לקנות_כיוון_אחד'] === 'כן');
+
+    // Per-direction sort mode (item 1): each direction sorts independently
+    const sortMode = isOW ? APP.owSort : (direction === 'out' ? APP.outSort : APP.retSort);
+
+    // Helper: is this flight a "בקש הצעת מחיר" (quote / "?") flight given current passenger count?
+    const total = passengerCount();
+    const isQuoteFlight = (f) =>
+        APP.priceAsQ ||
+        (totalInventory(f) < total && f['האם_להציג_אזל_המלאי_או_בקש_הצעת_מחיר'] === 'בקש הצעת מחיר');
+
+    if (sortMode === 'price') {
+        flights.sort((a, b) => {
+            const pa = basePrice(a) + (+a['מחיר_מזוודה'] || 0);
+            const pb = basePrice(b) + (+b['מחיר_מזוודה'] || 0);
+            return pa - pb;
+        });
+    } else {
+        flights.sort((a, b) => (+a['שעת_המראה']?.replace(':','') || 0) - (+b['שעת_המראה']?.replace(':','') || 0));
+    }
+
+    // Item 11: a "בקש הצעת מחיר" flight is ALWAYS pushed to the bottom of the list,
+    // overriding every other sort rule (including sort-by-price).
+    flights.sort((a, b) => (isQuoteFlight(a) ? 1 : 0) - (isQuoteFlight(b) ? 1 : 0));
+
+    // Show area for OW
+    if (isOW) {
+        const area = document.getElementById('area-ow');
+        if (area) area.classList.remove('hidden');
+    }
+
+    setTimeout(() => {
+        if (!flights.length) {
+            container.innerHTML = '<p class="text-center text-gray-500 p-4 text-sm">לא נמצאו טיסות לתאריך זה</p>';
+            return;
+        }
+        container.innerHTML = flights.map(f => buildFlightCard(f, direction, isOW)).join('');
+    }, 800);
+}
+
+// ─────────────── FLIGHT CARD ───────────────
+function buildFlightCard(f, side, isOW) {
+    const fid = f['מזהה_טיסה'];
+    const total = passengerCount();
+    const inv = totalInventory(f);
+    const isOOS = inv < total;
+    const oosType = f['האם_להציג_אזל_המלאי_או_בקש_הצעת_מחיר'] === 'בקש הצעת מחיר' ? 'quote' : 'oos';
+
+    const airline = getAirlineInfo(f['חברת_תעופה']);
+    const airlineEn = airline ? airline['חברת_תעופה_באנגלית'] : f['חברת_תעופה'];
+    const airlineHe = f['חברת_תעופה'] || '';
+
+    const penalty = isOW ? (+f['קנס_על_כיוון_אחד'] || 0) : 0;
+    const bp = basePrice(f) + (+f['מחיר_מזוודה'] || 0) + penalty;
+    const oldBp = isPromo(f) ? (+f['מחיר_בסיס'] + (+f['מחיר_מזוודה'] || 0) + penalty) : null;
+    const promo = isPromo(f);
+    const singlePax = (total === 1);
+
+    const showAsQ = APP.priceAsQ || (isOOS && oosType === 'quote');
+
+    // ── Price label ──
+    let priceLabelHtml;
+    if (isOOS && oosType === 'oos') {
+        priceLabelHtml = '';
+    } else if (promo && !showAsQ) {
+        const labelTxt = singlePax ? '🔥 מחיר מבצע' : '🔥 מחיר מבצע - לנוסע:';
+        priceLabelHtml = `<span style="font-size:9px;font-weight:bold;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;padding:3px 8px;border-radius:4px;display:block;margin-bottom:4px;">${labelTxt}</span>`;
+    } else {
+        const labelTxt = singlePax ? 'מחיר מיוחד' : 'מחיר לנוסע';
+        priceLabelHtml = `<span style="font-size:9px;font-weight:bold;color:#1e293b;border:1px solid #e2e8f0;padding:3px 8px;border-radius:4px;display:block;margin-bottom:4px;">${labelTxt}</span>`;
+    }
+
+    // ── Price HTML ──
+    let priceHtml;
+    if (isOOS && oosType === 'oos') {
+        priceHtml = '';
+    } else if (showAsQ) {
+        priceHtml = `<span class="text-2xl font-bold">?</span>`;
+    } else if (promo) {
+        priceHtml = `<span class="price-old text-sm">$${oldBp}</span> <span class="text-2xl font-bold price-new">$${bp}</span>`;
+    } else {
+        priceHtml = `<span class="text-2xl font-bold text-slate-800">$${bp}</span>`;
+    }
+
+    // ── Button ──
+    let btnHtml;
+    if (isOOS && oosType === 'oos') {
+        btnHtml = `<span class="oos-badge">אזל מהמלאי</span>`;
+    } else if (!APP.priceAsQ && isOOS && oosType === 'quote') {
+        btnHtml = `<button class="select-btn" data-lbl="בקש הצעת מחיר" onclick="selectFlight('${fid}','${side}',${isOW ? 'true' : 'false'},event)">בקש הצעת מחיר</button>`;
+    } else {
+        btnHtml = `<button class="select-btn" data-lbl="הוסף לסל" onclick="selectFlight('${fid}','${side}',${isOW ? 'true' : 'false'},event)">הוסף לסל</button>`;
+    }
+
+    // ── Origin/dest emphasis: outbound → destination bigger, return → origin bigger ──
+    const emphOrigin = (side === 'ret') ? 'font-size:16px;font-weight:900;color:#0f172a;' : 'font-size:13px;font-weight:700;color:#475569;';
+    const emphDest   = (side === 'out') ? 'font-size:16px;font-weight:900;color:#0f172a;' : 'font-size:13px;font-weight:700;color:#475569;';
+
+    // ── OW penalty in price panel ──
+    const penaltyInPrice = isOW && penalty > 0
+        ? `<div style="font-size:10px;color:#92400e;font-weight:bold;margin-top:5px;padding:3px 6px;background:#fef3c7;border-radius:4px;">⚠️ כולל עמלת כיוון אחד: $${APP.priceAsQ ? '?' : penalty}</div>`
+        : '';
+
+    // ── Luggage panel (static icons, no expand) ──
+    const lugPanel = buildLuggageIconPanel(f);
+
+    const oosStyle = (isOOS && oosType === 'oos') ? 'opacity:0.42;' : '';
+
+    return `<div class="w-full max-w-[820px]" style="margin-left:auto;margin-right:auto;${oosStyle}">
+        <div class="flight-card bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col text-right" data-fid="${fid}">
+            <div class="flex flex-col md:flex-row">
+                <div class="flex-[3] flex flex-col border-l border-gray-100">
+                    <div class="bg-[#e8e8e8] border-b border-gray-200 px-4 py-1">
+                        <span class="text-gray-600 text-[10px] font-medium">מופעל ע"י ${airlineEn} (${airlineHe}) | מספר טיסה: ${(f['מספר_טיסה'] || '').trim()} | ${f['סדיר_או_צ\'ארטר'] || ''}</span>
+                    </div>
+                    <div class="flex-1 px-8 py-3 flex items-center justify-between bg-white min-h-[90px]">
+                        <div class="text-right min-w-[80px]">
+                            <div class="text-gray-400 text-[10px] font-bold mb-1">יום ${f['יום'] || ''} | ${f['תאריך_לועזי'] || ''} | ${f['תאריך_עברי'] || ''}</div>
+                            <span class="time-label" style="font-weight:bold;">שעת המראה</span>
+                            <div class="text-3xl font-bold">${f['שעת_המראה'] || ''}</div>
+                            <div style="${emphOrigin}">${f['יאטא_מוצא'] || ''} - ${f['מוצא'] || ''}</div>
+                        </div>
+                        <div class="flex-1 px-6 relative flex flex-col items-center">
+                            <div class="w-full h-[1.5px] bg-gray-200 relative mb-3"></div>
+                            <span class="text-gray-400 text-[10px] font-bold">${f['משך_טיסה'] || ''} | ישירה</span>
+                        </div>
+                        <div class="text-left min-w-[80px]">
+                            <div class="text-gray-400 text-[10px] font-bold mb-1 invisible">x</div>
+                            <span class="time-label" style="font-weight:bold;">שעת נחיתה</span>
+                            <div class="text-3xl font-bold">${f['שעת_נחיתה'] || ''}</div>
+                            <div style="${emphDest}">${f['יאטא_יעד'] || ''} - ${f['יעד'] || ''}</div>
+                        </div>
+                    </div>
+                </div>
+                ${lugPanel}
+                <div class="flex-[0.8] border-l border-gray-100 p-3 flex flex-col items-center justify-center text-center bg-white min-w-[140px] ${isOOS && oosType === 'oos' ? 'oos-overlay' : ''}">
+                    ${priceLabelHtml}
+                    <div class="my-1">${priceHtml}</div>
+                    ${penaltyInPrice}
+                    <div class="mt-2">${btnHtml}</div>
+                </div>
+            </div>
+        </div>
+    </div>`;
+}
+
+// ─────────────── LUGGAGE ICON PANEL (static) ───────────────
+function buildLuggageIconPanel(f) {
+    const total = passengerCount();
+    const noLug      = +f['מלאי_ללא_כבודה']              || 0;
+    const withSuit   = +f['מלאי_כולל_מזוודה']             || 0;
+    const withTrolley= +f['מלאי_כולל_טרולי']              || 0;
+    const withBoth   = +f['מלאי_כולל_מזוודה_וטרולי']      || 0;
+
+    // Show trolley only when needed AND capacity exists for trolley passengers
+    const trolleyRequired  = total > (withSuit + noLug);
+    const trolleyAvailable = total <= (withSuit + noLug + withTrolley + withBoth);
+    const showTrolley = trolleyRequired && trolleyAvailable;
+
+    const iconStyle = 'width:28px;height:28px;object-fit:contain;display:block;margin:0 auto;';
+    const labelStyle = 'font-size:9px;font-weight:bold;color:#334155;margin-top:3px;text-align:center;';
+
+    const trolleyCol = showTrolley
+        ? `<div style="text-align:center;">
+            <img src="https://bk-tours.com/wp-content/uploads/2026/06/luggage.png" alt="טרולי" style="${iconStyle}">
+            <div style="${labelStyle}">טרולי</div>
+           </div>`
+        : '';
+
+    return `<div class="flex-[0.8] border-l border-gray-100 flex flex-col bg-[#fafafa] min-w-[110px]">
+        <div style="padding:7px 8px;display:flex;justify-content:center;">
+            <span style="font-size:9px;font-weight:bold;color:#1e293b;border:1px solid #e2e8f0;padding:3px 10px;border-radius:4px;">פרטי כבודה</span>
+        </div>
+        <div style="flex:1;padding:6px 6px 4px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="text-align:center;">
+                <img src="https://bk-tours.com/wp-content/uploads/2026/06/backpack.png" alt="תיק גב" style="${iconStyle}">
+                <div style="${labelStyle}">תיק גב קטן</div>
+            </div>
+            ${trolleyCol}
+            <div style="text-align:center;">
+                <img src="https://bk-tours.com/wp-content/uploads/2026/06/briefcase.png" alt="מזוודה" style="${iconStyle}">
+                <div style="${labelStyle}">מזוודה</div>
+            </div>
+        </div>
+        <div style="padding:4px 6px;font-size:10px;font-weight:bold;color:#64748b;text-align:center;border-top:1px solid #e2e8f0;line-height:1.4;">
+            ניתן לשנות פרטי כבודה בהמשך הטופס
+        </div>
+    </div>`;
+}
+
+
+// ─────────────── FLIGHT SELECTION ───────────────
+window.selectFlight = function(flightId, side, isOW, event) {
+    event.stopPropagation();
+    const f = APP.allFlights.find(fl => String(fl['מזהה_טיסה']) === String(flightId));
+    if (!f) return;
+
+    const total = passengerCount();
+    const inv = totalInventory(f);
+    const isQuote = APP.priceAsQ || (inv < total && f['האם_להציג_אזל_המלאי_או_בקש_הצעת_מחיר'] === 'בקש הצעת מחיר');
+
+    // Determine container + state key
+    let containerId;
+    if (side === 'out' && !isOW) containerId = 'flights-out-list';
+    else if (side === 'ret' && !isOW) containerId = 'flights-ret-list';
+    else containerId = 'flights-ow-list';
+
+    const stateKey = (side === 'ret' || (isOW && APP.owMode === 'ret')) ? 'selectedRet' : 'selectedOut';
+
+    // Toggle deselect: if same flight already selected, clear it
+    if (APP[stateKey] && String(APP[stateKey].flightId) === String(flightId)) {
+        APP[stateKey] = null;
+        const container = document.getElementById(containerId);
+        if (container) {
+            container.querySelectorAll('.flight-card').forEach(c => c.classList.remove('flight-card-selected'));
+            container.querySelectorAll('.select-btn').forEach(b => {
+                b.textContent = b.dataset.lbl || 'הוסף לסל';
+                b.classList.remove('is-selected');
+            });
+        }
+        updateCart();
+        updateNextButton();
+        return;
+    }
+
+    const container = document.getElementById(containerId);
+    if (container) {
+        container.querySelectorAll('.flight-card').forEach(c => c.classList.remove('flight-card-selected'));
+        container.querySelectorAll('.select-btn').forEach(b => {
+            // Restore original label from data-lbl attribute (preserves "בקש הצעת מחיר" for quote buttons)
+            b.textContent = b.dataset.lbl || 'הוסף לסל';
+            b.classList.remove('is-selected');
+        });
+    }
+
+    const card = event.currentTarget.closest('.flight-card');
+    if (card) card.classList.add('flight-card-selected');
+    // Quote buttons keep their text; regular buttons show "נבחר ✓"
+    if (event.currentTarget.dataset.lbl !== 'בקש הצעת מחיר') {
+        event.currentTarget.textContent = 'נבחר ✓';
+    }
+    event.currentTarget.classList.add('is-selected');
+
+    const penalty = isOW ? (+f['קנס_על_כיוון_אחד'] || 0) : 0;
+    const flightData = {
+        flightId, flight: f, isQuote,
+        basePrice: basePrice(f),
+        suitPrice: +f['מחיר_מזוודה'] || 0,
+        penalty,
+    };
+
+    APP[stateKey] = flightData;
+    APP.selectedDeal = null;
+
+    updateCart();
+    updateNextButton();
+
+    if (window.innerWidth <= 1024) document.getElementById('shopping-cart-sidebar').classList.add('is-open');
+};
+
+// ─────────────── DEALS ───────────────
+function renderDeals() {
+    const container = document.getElementById('deals-list');
+    if (!container) return;
+    if (!APP.deals.length) {
+        container.innerHTML = '<p class="text-center text-gray-500 p-6">לא נמצאו דילים פעילים</p>';
+        return;
+    }
+    let deals = [...APP.deals];
+    if (APP.dealSort) {
+        deals.sort((a, b) => {
+            const pa = +(a['מחיר_מבצע'] || a['מחיר'] || 0);
+            const pb = +(b['מחיר_מבצע'] || b['מחיר'] || 0);
+            return pa - pb;
+        });
+    }
+    container.innerHTML = deals.map(d => buildDealCard(d)).join('');
+}
+
+function findDealFlight(dealFlightId) {
+    if (!dealFlightId) return null;
+    const id = String(dealFlightId);
+    // Search by מזהה_טיסה first, then fallback to מספר_שורה
+    return APP.allFlights.find(f => String(f['מזהה_טיסה']) === id) ||
+           APP.allFlights.find(f => String(f['מספר_שורה']) === id) || null;
+}
+
+function buildDealCard(deal) {
+    const total = passengerCount();
+    const dealNum = deal['מספר_דיל'];
+
+    const hasPromo = deal['מחיר_מבצע'] && +deal['מחיר_מבצע'] !== 0;
+    const price = hasPromo ? +deal['מחיר_מבצע'] : +deal['מחיר'] || 0;
+    const oldPrice = hasPromo ? +deal['מחיר'] : null;
+
+    // Find linked flights (by מזהה_טיסה, fallback to מספר_שורה)
+    const outFlight = findDealFlight(deal['מזהה_טיסה_הלוך']);
+    const retFlight = findDealFlight(deal['מזהה_טיסה_חזור']);
+
+    // Inventory calculation
+    let dealInv = Infinity;
+    if (outFlight && deal['מלאי_מקושר_הלוך']) {
+        dealInv = Math.min(dealInv, linkedInventory(outFlight, deal['מלאי_מקושר_הלוך']));
+    }
+    if (retFlight && deal['מלאי_מקושר_חזור']) {
+        dealInv = Math.min(dealInv, linkedInventory(retFlight, deal['מלאי_מקושר_חזור']));
+    }
+    if (outFlight && deal['מלאי_מקושר_נסיעות_פנים_הלוך'] === 'כן') {
+        dealInv = Math.min(dealInv, +outFlight['מלאי_נסיעות_פנים'] || 0);
+    }
+    if (retFlight && deal['מלאי_מקושר_נסיעות_פנים_חזור'] === 'כן') {
+        dealInv = Math.min(dealInv, +retFlight['מלאי_נסיעות_פנים'] || 0);
+    }
+    const isOOS = dealInv !== Infinity && dealInv < total;
+
+    // Price display
+    let priceHtml;
+    const singlePax = (total === 1);
+    if (isOOS) {
+        priceHtml = '';
+    } else if (APP.priceAsQ) {
+        priceHtml = `<div style="font-size:32px;font-weight:900;color:var(--dark-blue);">?</div>`;
+    } else if (hasPromo) {
+        priceHtml = `<div style="margin-bottom:2px;"><span class="price-old" style="font-size:14px;">$${oldPrice}</span></div>
+                     <div style="font-size:32px;font-weight:900;color:var(--primary);">$${price}</div>`;
+    } else {
+        priceHtml = `<div style="font-size:32px;font-weight:900;color:var(--dark-blue);">$${price}</div>`;
+    }
+
+    const btnHtml = isOOS
+        ? `<span class="oos-badge">אזל מהמלאי</span>`
+        : `<button class="select-btn deal-add-btn" id="deal-btn-${dealNum}" data-lbl="הוסף לסל"
+               onclick="selectDeal('${dealNum}',${price},${APP.priceAsQ},event)">הוסף לסל</button>`;
+
+    const outCardHtml = outFlight ? buildMiniFlightCard(outFlight, 'הלוך') : `<div class="border rounded p-3 bg-gray-50 text-center text-gray-400 text-sm">ללא טיסת הלוך</div>`;
+    const retCardHtml = retFlight ? buildMiniFlightCard(retFlight, 'חזור') : `<div class="border rounded p-3 bg-gray-50 text-center text-gray-400 text-sm">ללא טיסת חזור</div>`;
+
+    const promoBadge = hasPromo
+        ? `<span style="display:inline-block;background:var(--primary);color:white;font-size:10px;font-weight:bold;padding:2px 10px;border-radius:20px;">✨ מבצע מיוחד</span>`
+        : '';
+
+    const dealTitle = deal['שם_הדיל'] || `דיל מספר ${dealNum}`;
+
+    return `<div style="background:white;border:1px solid #e2e8f0;border-top:4px solid var(--primary);border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.06);${isOOS ? 'opacity:0.6;' : ''}">
+        <div style="background:#f8fafc;padding:10px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <span style="font-weight:800;font-size:14px;color:var(--dark-blue);">${dealTitle}</span>
+            ${promoBadge}
+        </div>
+        <div class="flex flex-col md:flex-row">
+            <div class="flex-[1.8] p-4 flex flex-col gap-3" style="border-left:1px solid #e2e8f0;">
+                <div style="font-size:11px;font-weight:bold;color:#64748b;padding-bottom:4px;border-bottom:1px solid #f1f5f9;">✈ טיסת הלוך</div>
+                ${outCardHtml}
+                <div style="font-size:11px;font-weight:bold;color:#64748b;padding-bottom:4px;border-bottom:1px solid #f1f5f9;margin-top:4px;">✈ טיסת חזור</div>
+                ${retCardHtml}
+            </div>
+            <div style="min-width:170px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;">
+                ${deal['תיאור_הדיל'] ? `<p style="font-size:11px;color:#64748b;line-height:1.5;margin-bottom:4px;">${deal['תיאור_הדיל']}</p>` : ''}
+                ${priceHtml}
+                ${isOOS ? '' : `<div style="font-size:10px;color:#94a3b8;margin-top:-4px;">${singlePax ? 'מחיר מיוחד' : 'לנוסע'}</div>`}
+                <div style="width:100%;margin-top:4px;">${btnHtml}</div>
+            </div>
+        </div>
+    </div>`;
+}
+
+function buildMiniFlightCard(f, direction) {
+    const airline = getAirlineInfo(f['חברת_תעופה']);
+    const airlineEn = airline ? airline['חברת_תעופה_באנגלית'] : f['חברת_תעופה'];
+    return `<div class="border rounded p-3 bg-gray-50 text-right">
+        <div class="text-[10px] text-gray-400 font-bold mb-1 border-b pb-1">${direction} | מופעל ע"י ${airlineEn} (${f['חברת_תעופה'] || ''}) | מספר טיסה: ${(f['מספר_טיסה'] || '').trim()} | ${f['סדיר_או_צ\'ארטר'] || ''}</div>
+        <div class="text-[10px] text-gray-400 mb-1">יום ${f['יום'] || ''} | ${f['תאריך_לועזי'] || ''} | ${f['תאריך_עברי'] || ''}</div>
+        <div class="flex justify-between items-center">
+            <div class="min-w-[70px]">
+                <div class="time-label">המראה</div>
+                <div class="text-2xl font-bold">${f['שעת_המראה'] || ''}</div>
+                <div class="text-xs text-gray-500 font-bold">${f['יאטא_מוצא'] || ''} - ${f['מוצא'] || ''}</div>
+            </div>
+            <div class="flex-1 flex flex-col items-center mx-4">
+                <div class="w-full h-[1px] bg-gray-300 relative mb-1"></div>
+                <span class="text-[9px] text-gray-400">${f['משך_טיסה'] || ''} | ישירה</span>
+            </div>
+            <div class="min-w-[70px] text-left">
+                <div class="time-label">נחיתה</div>
+                <div class="text-2xl font-bold">${f['שעת_נחיתה'] || ''}</div>
+                <div class="text-xs text-gray-500 font-bold">${f['יאטא_יעד'] || ''} - ${f['יעד'] || ''}</div>
+            </div>
+        </div>
+    </div>`;
+}
+
+window.selectDeal = function(dealNum, price, isQ, event) {
+    event.stopPropagation();
+    const deal = APP.deals.find(d => String(d['מספר_דיל']) === String(dealNum));
+    if (!deal) return;
+
+    function resetDealBtns() {
+        document.querySelectorAll('.deal-add-btn').forEach(b => {
+            b.textContent = b.dataset.lbl || 'הוסף לסל';
+            b.classList.remove('is-selected');
+        });
+    }
+
+    // Toggle deselect: if same deal already selected, clear it
+    if (APP.selectedDeal && String(APP.selectedDeal.dealNum) === String(dealNum)) {
+        APP.selectedDeal = null;
+        resetDealBtns();
+        updateCart();
+        updateNextButton();
+        return;
+    }
+
+    // Reset other deal buttons then mark current as selected
+    resetDealBtns();
+    event.currentTarget.textContent = 'נבחר ✓';
+    event.currentTarget.classList.add('is-selected');
+
+    APP.selectedDeal = { dealNum, deal, price, isQuote: isQ };
+    APP.selectedOut = null; APP.selectedRet = null;
+
+    updateCart();
+    updateNextButton();
+    if (window.innerWidth <= 1024) document.getElementById('shopping-cart-sidebar').classList.add('is-open');
+};
+
+// ─────────────── SORT CONTROLS ───────────────
+// Per-direction sort (item 1): affects ONLY the given direction's list
+function setDirSort(scope, val) {
+    if (scope === 'out') {
+        APP.outSort = val;
+        if (APP.outDate) renderFlightList('out', APP.outDate.leuzi || APP.outDate, 'flights-out-list', false);
+    } else if (scope === 'ret') {
+        APP.retSort = val;
+        if (APP.retDate) renderFlightList('ret', APP.retDate.leuzi || APP.retDate, 'flights-ret-list', false);
+    } else if (scope === 'ow') {
+        APP.owSort = val;
+        if (APP.owDate && APP.owMode) renderFlightList(APP.owMode === 'out' ? 'out' : 'ret', APP.owDate.leuzi || APP.owDate, 'flights-ow-list', true);
+    }
+}
+
+function setDealSort(checked) {
+    APP.dealSort = checked;
+    renderDeals();
+}
+
+// ─────────────── CART ───────────────
+function updateCart() {
+    const list = document.getElementById('cart-items-list');
+    const totalLabel = document.getElementById('cart-total-price');
+    if (!list || !totalLabel) return;
+
+    const total = passengerCount();
+    const passText = total === 1 ? 'x נוסע אחד' : `x ${total}`;
+    let html = ''; let sum = 0;
+
+    function cartItem(name, price, isQ) {
+        const pDisp = isQ ? '?$' : `$${price}`;
+        return `<div class="p-2 bg-gray-50 rounded border mb-1">
+            <div class="text-xs font-bold text-gray-700">${name}</div>
+            <div class="text-sm font-bold text-orange-600">${pDisp}</div>
+        </div>`;
+    }
+
+    if (APP.selectedDeal) {
+        const { dealNum, price, isQuote } = APP.selectedDeal;
+        const n = `דיל מספר ${dealNum} (${passText})`;
+        html += cartItem(n, price * total, isQuote);
+        if (!isQuote) sum += price * total;
+    } else {
+        if (APP.selectedOut) {
+            const { basePrice: bp, suitPrice: sp, penalty, isQuote } = APP.selectedOut;
+            html += cartItem(`טיסה הלוך (${passText})`, bp * total, isQuote);
+            html += cartItem(`מזוודה לטיסה הלוך (${passText})`, sp * total, isQuote);
+            if (penalty) html += cartItem(`עמלת כיוון אחד (${passText})`, penalty * total, isQuote);
+            if (!isQuote) sum += (bp + sp + penalty) * total;
+        }
+        if (APP.selectedRet) {
+            const { basePrice: bp, suitPrice: sp, penalty, isQuote } = APP.selectedRet;
+            html += cartItem(`טיסה חזור (${passText})`, bp * total, isQuote);
+            html += cartItem(`מזוודה לטיסה חזור (${passText})`, sp * total, isQuote);
+            if (penalty) html += cartItem(`עמלת כיוון אחד (${passText})`, penalty * total, isQuote);
+            if (!isQuote) sum += (bp + sp + penalty) * total;
+        }
+    }
+
+    list.innerHTML = html;
+    document.getElementById('cart-empty-msg').style.display = html === '' ? 'block' : 'none';
+    const anyQ = APP.priceAsQ || (APP.selectedDeal?.isQuote) || (APP.selectedOut?.isQuote) || (APP.selectedRet?.isQuote);
+    totalLabel.textContent = anyQ ? '? $' : `$ ${sum.toFixed(2)}`;
+}
+
+// ─────────────── NEXT BUTTON ───────────────
+function updateNextButton() {
+    const btn = document.getElementById('next-step-btn');
+    let ready = false;
+
+    if (APP.activeTab === 'tab-rt') {
+        ready = !!(APP.selectedOut && APP.selectedRet);
+    } else if (APP.activeTab === 'tab-ow') {
+        ready = !!(APP.selectedOut || APP.selectedRet);
+    } else if (APP.activeTab === 'tab-dl') {
+        ready = !!APP.selectedDeal;
+    }
+
+    if (ready) btn.classList.remove('btn-disabled');
+    else btn.classList.add('btn-disabled');
+
+    // Change button text when selection leads to a quote
+    const isQuoteSelection = !!(
+        APP.selectedDeal?.isQuote ||
+        APP.selectedOut?.isQuote ||
+        APP.selectedRet?.isQuote ||
+        APP.priceAsQ
+    );
+    btn.textContent = (ready && isQuoteSelection) ? 'בקש הצעת מחיר' : 'הבא';
+}
+
+function handleNextStep() {
+    const btn = document.getElementById('next-step-btn');
+    if (btn.classList.contains('btn-disabled')) return;
+
+    const { adults, children, babies } = APP.params;
+    const total = adults + children;
+    let product = '', price = 0, needsQuote = false;
+
+    if (APP.selectedDeal) {
+        product = String(APP.selectedDeal.dealNum);
+        price = APP.selectedDeal.price * total;
+        needsQuote = APP.selectedDeal.isQuote;
+    } else if (APP.selectedOut && APP.selectedRet) {
+        const o = APP.selectedOut, r = APP.selectedRet;
+        product = `${o.flightId}-${r.flightId}`;
+        price = (o.basePrice + o.suitPrice + o.penalty + r.basePrice + r.suitPrice + r.penalty) * total;
+        needsQuote = o.isQuote || r.isQuote;
+    } else {
+        const sel = APP.selectedOut || APP.selectedRet;
+        product = sel.flightId;
+        price = (sel.basePrice + sel.suitPrice + sel.penalty) * total;
+        needsQuote = sel.isQuote;
+    }
+
+    // Validate that no flight ID is missing before navigating
+    if (product.split('-').some(id => !id || id === 'undefined')) {
+        alert('שגיאה: לא נבחרה טיסה תקינה. נא לבחור טיסה מהרשימה ולנסות שוב.');
+        return;
+    }
+
+    const campaign = APP.params.campaign || '';
+    if (needsQuote) {
+        const priceStr = (APP.priceAsQ || price === 0) ? '?' : price;
+        window.location.href = `${REDIRECT_QUOTE}?Passengers=${total}&flight=${product}&price=${priceStr}${campaign ? '&Campaign=' + encodeURIComponent(campaign) : ''}`;
+    } else {
+        window.location.href = `${REDIRECT_PSGR}?Adults=${adults}&children=${children}&baby=${babies}&flight=${product}&price=${price}${campaign ? '&Campaign=' + encodeURIComponent(campaign) : ''}`;
+    }
+}
+
+// ─────────────── MISC ───────────────
+window.closeAnnouncementPopup = function() {
+    document.getElementById('announcement-popup-overlay').style.display = 'none';
+};
+
+function toggleMobileCart() {
+    if (window.innerWidth <= 1024) {
+        document.getElementById('shopping-cart-sidebar').classList.toggle('is-open');
+    }
+}
+
+function openSearchView() {
+    window.location.href = REDIRECT_SEARCH;
+}
+
+window.onclick = function(e) {
+    if (!e.target.closest('.date-select-field') && !e.target.closest('.passengers-dropdown')) {
+        document.querySelectorAll('.date-dropdown').forEach(d => d.style.display = 'none');
+        document.querySelectorAll('.passengers-dropdown').forEach(d => d.classList.remove('show'));
+    }
+    if (window.innerWidth <= 1024 && !e.target.closest('#shopping-cart-sidebar')) {
+        document.getElementById('shopping-cart-sidebar')?.classList.remove('is-open');
+    }
+};
+
+// ─────────────── START ───────────────
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
